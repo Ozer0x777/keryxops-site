@@ -64,11 +64,11 @@
     <h2 id="installer"><span class="n">2</span>Installer</h2>
     <p>Récupérer le kit de la version voulue, puis lancer le script. Avec l'image publiée, le script la télécharge au
       lieu de la construire et <strong>vérifie toujours sa signature</strong> avant de l'utiliser.</p>
-    <pre class="code"><code>git clone --branch v0.16.0 https://github.com/Ozer0x777/keryx.git
+    <pre class="code"><code>git clone --branch v0.16.1 https://github.com/Ozer0x777/keryx.git
 cd keryx/deploy/docker
 
 <span class="c"># image publiée et signée (recommandé)</span>
-KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.16.0 ./install.sh
+KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.16.1 ./install.sh
 
 <span class="c"># ou image construite sur place</span>
 ./install.sh</code></pre>
@@ -145,9 +145,11 @@ sudo tail -f /var/ossec/logs/integrations.log     <span class="c"># traces de l'
       (par exemple <code>llama-server</code>), installé sur une machine de l'équipe. Dans <code>.env</code> :</p>
     <pre class="code"><code>KERYX_SORTIE_FERMEE=false
 KERYX_LLM_ACTIF=true
-KERYX_LLM_URL=http://serveur-du-modele:18085     <span class="c"># joignable depuis le conteneur</span>
+KERYX_LLM_URL=http://serveur-du-modele:18085     <span class="c"># machine ou réseau privé</span>
 KERYX_LLM_MODELE=modele-local
 <span class="c"># KERYX_LLM_CLE_API=…                           si le serveur est protégé par une clé</span></code></pre>
+    <p>L'adresse doit être sur la machine ou sur le réseau privé : Keryx refuse au démarrage une adresse publique
+      (sauf dérogation explicite, en HTTPS), une adresse avec identifiants, et ne suit aucune redirection.</p>
     <p>Puis <code>docker compose up -d</code>. Avant de s'y fier, validez le modèle sur 30 à 50 de vos tickets :</p>
     <pre class="code"><code>docker compose exec keryx python -m keryx.cli analyser-llm --nombre 40 --refaire</code></pre>
     <p class="callout">Le choix du modèle, ses réglages et la validation de la qualité sont à la charge de l'exploitant.
