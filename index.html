@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeryxOps : gestion des incidents de sécurité pour SOC Wazuh, open source</title>
+<meta name="description" content="KeryxOps : Keryx transforme les alertes Wazuh en tickets d'incident qualifiés, tracés et cloisonnés par client. Open source, écrit pour les exigences PDIS, PRIS et ISO/IEC 27035.">
+<link rel="icon" href="assets/icone-keryxops.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#"><img src="assets/logo-keryxops.svg" alt="KeryxOps" height="30" width="148"></a>
+    <nav aria-label="Navigation principale">
+      <a href="#fonctions">Fonctions</a>
+      <a href="#regles">Règles Wazuh</a>
+      <a href="#securite">Sécurité</a>
+      <a href="#referentiels">Référentiels</a>
+      <a href="#installer">Installer</a>
+      <a class="btn btn-ghost" href="https://github.com/Ozer0x777/keryx">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="eyebrow">Open Source Incident Management for Wazuh SOCs</p>
+      <h1>La console d'incidents de votre <span class="accent">SOC Wazuh</span></h1>
+      <p class="lead">Une alerte Wazuh arrive, Keryx ouvre un ticket pré-rempli : règle, équipement, criticité, MITRE ATT&amp;CK.
+        L'équipe le qualifie et le traite, le client suit son incident sur son portail, et chaque action est inscrite
+        dans un journal d'audit scellé.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#installer">Installer en une commande</a>
+        <a class="btn btn-ghost-dark" href="https://github.com/Ozer0x777/keryx">Voir le code</a>
+      </div>
+      <ul class="hero-facts">
+        <li>Aucun service externe par défaut</li>
+        <li>Hébergement chez vous, en UE</li>
+        <li>Interface en français et en anglais</li>
+      </ul>
+    </div>
+    <figure class="hero-shot">
+      <img src="assets/captures/file-de-triage.png" alt="File de triage des tickets dans Keryx : références, criticité, client, statut et échéances" width="1400" height="900">
+    </figure>
+  </div>
+</section>
+
+<section class="steps" aria-labelledby="t-flux">
+  <div class="wrap">
+    <h2 id="t-flux" class="center">De l'alerte au rapport, sans ressaisie</h2>
+    <ol class="flow">
+      <li><span class="n">1</span><h3>Ingestion</h3><p>Le manager Wazuh pousse ses alertes à Keryx. L'alerte brute est conservée avec son empreinte, les doublons sont regroupés sur 15 minutes.</p></li>
+      <li><span class="n">2</span><h3>Qualification</h3><p>Cycle de vie ISO/IEC 27035 : en évaluation, faux positif ou incident confirmé. Gravité qualifiée selon la grille du client.</p></li>
+      <li><span class="n">3</span><h3>Réponse</h3><p>Pièces jointes avec chaîne de possession, échéances, affectation, Kanban, mode crise, retour d'expérience obligatoire pour les incidents graves.</p></li>
+      <li><span class="n">4</span><h3>Restitution</h3><p>Le client suit ses incidents sur son portail. Rapports, export IODEF, registre par client, archive de restitution en fin de prestation.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="fonctions" class="section" aria-labelledby="t-fonctions">
+  <div class="wrap">
+    <p class="eyebrow center">Fonctions</p>
+    <h2 id="t-fonctions" class="center">Ce dont un SOC a besoin au quotidien</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Traiter</h3>
+        <ul>
+          <li>Ticket pré-rempli depuis l'alerte Wazuh</li>
+          <li>Criticité tirée du niveau Wazuh, gravité qualifiée par client</li>
+          <li>MITRE ATT&amp;CK repris de Wazuh ou d'une table : jamais deviné</li>
+          <li>File de triage, Kanban, filtres, affectation en masse, fusion</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Prouver</h3>
+        <ul>
+          <li>Registre de collecte, SHA-256, chaîne de possession</li>
+          <li>Journal d'audit en ajout seul, scellé, exporté en syslog</li>
+          <li>Horodatage de confiance RFC 3161 (facultatif)</li>
+          <li>Export IODEF, classification ETSI GS ISI 002</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Cloisonner</h3>
+        <ul>
+          <li>Quatre rôles : Admin, Manager, Analyste, Client</li>
+          <li>L'Admin n'a pas accès au contenu des tickets</li>
+          <li>Le client ne voit que ses incidents, jamais les notes internes</li>
+          <li>Argon2id, TOTP obligatoire, WebAuthn, OpenID Connect</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Enrichir</h3>
+        <ul>
+          <li>Contexte Wazuh : événements voisins lus dans l'indexeur</li>
+          <li>Parc d'agents : état, version, disponibilité, historique</li>
+          <li>Analyse des tickets par un modèle de langage local (facultatif)</li>
+          <li>Portail séparé par client, en TLS mutuel</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="gallery">
+      <figure><img src="assets/captures/fiche-ticket.png" alt="Fiche d'un ticket vue par l'analyste" loading="lazy" width="1400" height="900"><figcaption>Fiche d'un ticket, côté analyste</figcaption></figure>
+      <figure><img src="assets/captures/vue-client.png" alt="Le même incident vu par le client sur son portail" loading="lazy" width="1400" height="900"><figcaption>Le même incident, vu par le client</figcaption></figure>
+      <figure><img src="assets/captures/parc-agents.png" alt="Parc d'agents Wazuh d'un client" loading="lazy" width="1400" height="900"><figcaption>Parc d'agents Wazuh</figcaption></figure>
+      <figure><img src="assets/captures/pilotage.png" alt="Tableau de pilotage de l'équipe" loading="lazy" width="1400" height="900"><figcaption>Pilotage de l'équipe</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="regles" class="section alt" aria-labelledby="t-regles">
+  <div class="wrap">
+    <p class="eyebrow center">Nouveau · prochaine version</p>
+    <h2 id="t-regles" class="center">Moins de bruit, des règles de détection suivies</h2>
+    <p class="intro center">Les mêmes faux positifs reviennent d'une semaine à l'autre ? Keryx montre quelle règle les produit,
+      propose un réglage, le fait valider par un second manager et vérifie son effet.</p>
+    <div class="split">
+      <ul class="checks">
+        <li><strong>Catalogue des règles par client</strong> : alertes, tickets, taux de faux positifs, incidents avérés.</li>
+        <li><strong>Kanban des réglages</strong> : à examiner, proposé, validé, déployé, vérifié. Validation par un manager autre que l'auteur.</li>
+        <li><strong>Seuil de faux positifs</strong> : au-delà, Keryx ouvre lui-même un réglage à examiner, preuves à l'appui.</li>
+        <li><strong>Règle Wazuh générée</strong> : fichier XML 4.x construit à partir de valeurs typées, jamais de texte libre.</li>
+        <li><strong>Envoi testé au manager</strong> : dépôt, rejeu des alertes réelles, rechargement sur décision, retour arrière en un clic.</li>
+        <li><strong>Bulletin d'état des règles</strong> : PDF TLP:AMBER à remettre au client, registre exportable.</li>
+      </ul>
+      <div class="stack">
+        <img src="assets/captures/reglages-kanban.png" alt="Kanban des réglages de règles : à examiner, proposé, validé, déployé, vérifié" loading="lazy" width="1400" height="900">
+        <img src="assets/captures/reglage-fiche.png" alt="Fiche d'un réglage : preuves, historique et vérification avant et après" loading="lazy" width="1400" height="900">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="securite" class="section dark" aria-labelledby="t-securite">
+  <div class="wrap">
+    <p class="eyebrow center">Sécurité</p>
+    <h2 id="t-securite" class="center">Un outil de sécurité qui se tient lui-même à la hauteur</h2>
+    <div class="cards cards-dark">
+      <article class="card"><h3>Livraison vérifiable</h3><p>Image signée (cosign) avec attestation de provenance SLSA et SBOM. Le script d'installation vérifie toujours la signature.</p></article>
+      <article class="card"><h3>Dépendances maîtrisées</h3><p>Versions figées avec empreintes, actions et images épinglées, audits bloquants (pip-audit, npm audit, Grype), veille et registre des vulnérabilités.</p></article>
+      <article class="card"><h3>Testé en profondeur</h3><p>Des centaines de tests sous SQLite et PostgreSQL, des parcours de bout en bout dans un navigateur au travers d'un pare-feu applicatif, du fuzzing des entrées.</p></article>
+      <article class="card"><h3>Composants libres</h3><p>Programme de sécurité des composants libres conforme à ISO/IEC 18974 (conformité déclarée), badges OpenSSF Best Practices et Scorecard.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="referentiels" class="section" aria-labelledby="t-ref">
+  <div class="wrap">
+    <p class="eyebrow center">Référentiels</p>
+    <h2 id="t-ref" class="center">Écrit pour les exigences des prestataires de détection</h2>
+    <p class="intro center">Chaque fonction se rattache à une exigence identifiée, tenue dans une matrice de traçabilité
+      (exigence, code, test) et des décisions d'architecture écrites.</p>
+    <ul class="badges">
+      <li>ANSSI PDIS</li><li>ANSSI PRIS</li><li>ISO/IEC 27035</li><li>ISO/IEC 27001 / 27002</li>
+      <li>ETSI GS ISI</li><li>MITRE ATT&amp;CK</li><li>FIRST TLP 2.0</li><li>OWASP ASVS 5.0</li><li>RFC 3161 · 9457 · 6238</li>
+    </ul>
+    <p class="note center">Un outil ne qualifie pas un prestataire : Keryx fournit registres, traçabilité et cloisonnement,
+      la qualification reste une démarche d'organisation.</p>
+  </div>
+</section>
+
+<section id="installer" class="section alt" aria-labelledby="t-installer">
+  <div class="wrap split install">
+    <div>
+      <p class="eyebrow">Installer</p>
+      <h2 id="t-installer">En service en quelques minutes</h2>
+      <p>Le script demande le nom de domaine et le mode HTTPS, génère les secrets, démarre Keryx, PostgreSQL et le
+        reverse proxy Caddy, crée le premier compte Admin et affiche le bloc à coller dans Wazuh.</p>
+      <p class="muted">Profils facultatifs : antivirus (ClamAV), authentification unique (Keycloak), stockage objet
+        chiffré (Garage), sauvegarde chiffrée planifiée.</p>
+    </div>
+    <div>
+      <pre class="code"><code><span class="c"># Docker</span>
+git clone https://github.com/Ozer0x777/keryx.git
+cd keryx/deploy/docker &amp;&amp; ./install.sh
+
+<span class="c"># Côté Wazuh : ossec.conf</span>
+&lt;integration&gt;
+  &lt;name&gt;custom-keryx&lt;/name&gt;
+  &lt;hook_url&gt;https://keryx.exemple.eu/api/v1/ingest/wazuh&lt;/hook_url&gt;
+  &lt;api_key&gt;kx_VOTRE_CLE&lt;/api_key&gt;
+  &lt;level&gt;7&lt;/level&gt;
+  &lt;alert_format&gt;json&lt;/alert_format&gt;
+&lt;/integration&gt;</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section final">
+  <div class="wrap center">
+    <h2>Prêt à brancher votre Wazuh ?</h2>
+    <p class="intro center">Keryx est libre, sous licence MIT. Le code, la documentation et les décisions d'architecture sont publics.</p>
+    <div class="cta center-cta">
+      <a class="btn btn-primary" href="https://github.com/Ozer0x777/keryx">Le projet sur GitHub</a>
+      <a class="btn btn-ghost-light" href="https://github.com/Ozer0x777/keryx/tree/main/docs">Lire la documentation</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="brand"><img src="assets/logo-keryxops.svg" alt="KeryxOps" height="24" width="118"></div>
+    <p>keryxops.fr · Keryx (grec <em>kéryx</em>, le héraut qui annonce), licence MIT, © 2026 Ozer0x777.</p>
+    <p class="muted">Captures du banc d'essai : clients, équipements et alertes sont fictifs.</p>
+  </div>
+</footer>
+</body>
+</html>
