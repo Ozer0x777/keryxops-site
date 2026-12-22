@@ -1,0 +1,182 @@
+<!--
+titre: Démo guidée de Keryx : de l'alerte Wazuh au retour d'expérience
+description: Visite guidée de Keryx écran par écran : ingestion d'une alerte Wazuh, triage, fiche ticket, analyse par une IA locale, qualification, suivi par le client, parc d'agents, pilotage et réglage des règles.
+chemin: demo
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Démo guidée</p>
+    <h1>De l'alerte Wazuh au retour d'expérience</h1>
+    <p class="lead">Le parcours d'un incident dans Keryx, écran par écran. Les captures viennent du banc d'essai du projet :
+      clients, équipements et alertes sont fictifs.</p>
+    <nav class="toc" aria-label="Étapes de la démo">
+      <ol>
+        <li><a href="#alerte">L'alerte arrive</a></li>
+        <li><a href="#triage">Le triage</a></li>
+        <li><a href="#fiche">La fiche du ticket</a></li>
+        <li><a href="#ia">L'analyse par l'IA locale</a></li>
+        <li><a href="#qualifier">Qualifier et répondre</a></li>
+        <li><a href="#client">Le client suit</a></li>
+        <li><a href="#parc">Le parc d'agents</a></li>
+        <li><a href="#pilotage">Le pilotage</a></li>
+        <li><a href="#regles">Les règles de détection</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section class="section tour">
+  <div class="wrap">
+
+    <article id="alerte" class="tour-step">
+      <div class="tour-text">
+        <p class="step-n">Étape 1</p>
+        <h2>L'alerte arrive</h2>
+        <p>Le manager Wazuh du client envoie à Keryx chaque alerte de niveau 7 ou plus, en HTTPS, avec la clé d'API de ce
+          client. Keryx identifie le client par sa clé, conserve l'alerte brute avec son empreinte et ouvre un ticket
+          pré-rempli : titre, règle, équipement, criticité initiale, techniques MITRE ATT&amp;CK.</p>
+        <ul class="checks">
+          <li>La même règle sur le même agent dans les 15 minutes : pas de nouveau ticket, un compteur d'occurrences.</li>
+          <li>Criticité initiale tirée du niveau Wazuh : 7 à 9 Faible, 10 et 11 Moyenne, 12 et 13 Élevée, 14 à 16 Critique.</li>
+          <li>MITRE ATT&amp;CK repris de Wazuh ou d'une table de correspondance, jamais deviné.</li>
+        </ul>
+      </div>
+      <pre class="code"><code><span class="c"># /var/ossec/etc/ossec.conf, sur le manager Wazuh</span>
+&lt;integration&gt;
+  &lt;name&gt;custom-keryx&lt;/name&gt;
+  &lt;hook_url&gt;https://keryx.exemple.eu/api/v1/ingest/wazuh&lt;/hook_url&gt;
+  &lt;api_key&gt;kx_CLE_DU_CLIENT&lt;/api_key&gt;
+  &lt;level&gt;7&lt;/level&gt;
+  &lt;alert_format&gt;json&lt;/alert_format&gt;
+&lt;/integration&gt;</code></pre>
+    </article>
+
+    <article id="triage" class="tour-step">
+      <div class="tour-text">
+        <p class="step-n">Étape 2</p>
+        <h2>Le triage</h2>
+        <p>L'analyste voit la file des tickets de ses clients, et seulement d'eux : référence façon <code>ACME-123</code>,
+          criticité, statut, échéances. Cartes de synthèse qui filtrent d'un clic (critiques non assignés, en retard…),
+          vues « Mes tickets » et « Non assignés », filtres enregistrés, tri, affectation en masse et raccourcis clavier. Le Kanban présente les mêmes tickets par statut.</p>
+      </div>
+      <figure><img src="../assets/captures/file-de-triage.png" alt="File de triage : références, criticité, client, statut et échéances" loading="lazy" width="1400" height="900"></figure>
+    </article>
+
+    <article id="fiche" class="tour-step">
+      <div class="tour-text">
+        <p class="step-n">Étape 3</p>
+        <h2>La fiche du ticket</h2>
+        <p>Tout l'incident sur une page, en onglets : l'alerte et son résumé, les équipements, les techniques ATT&amp;CK,
+          les commentaires internes ou visibles du client, le registre des preuves et le registre des actions.</p>
+        <ul class="checks">
+          <li><strong>Contexte Wazuh</strong> : les événements du même agent avant et après l'alerte, lus dans l'indexeur, conservables comme preuve.</li>
+          <li><strong>Preuves</strong> : registre de collecte, empreinte SHA-256, chaîne de possession, antivirus, horodatage RFC 3161 en option.</li>
+          <li><strong>VirusTotal</strong> (si le client l'accepte) : seule l'empreinte est envoyée, jamais le fichier.</li>
+        </ul>
+      </div>
+      <figure><img src="../assets/captures/fiche-ticket.png" alt="Fiche d'un ticket côté analyste : alerte, qualification, commentaires et preuves" loading="lazy" width="1400" height="900"></figure>
+    </article>
+
+    <article id="ia" class="tour-step">
+      <div class="tour-text">
+        <p class="step-n">Étape 4 · facultative</p>
+        <h2>L'analyse par l'IA locale</h2>
+        <p>Si la fonction est activée, chaque nouveau ticket passe en file. Un seul travailleur traite une analyse à la
+          fois avec le modèle installé chez vous, puis écrit un commentaire interne étiqueté « Analyse automatique » :
+          résumé, faits relevés avec le champ de l'alerte qui les porte, points à trancher, confiance, éléments manquants.</p>
+        <p>Il manque des éléments ? Le modèle demande des logs précis. L'analyste les colle dans « Ajouter des logs » et
+          clique sur « Relancer l'analyse » : une nouvelle version est produite, les précédentes restent visibles.
+          Chaque version reçoit un avis « Utile » ou « À corriger ».</p>
+        <p class="muted">Le modèle ne qualifie rien, ne change ni la gravité ni le statut, et n'écrit jamais au client.</p>
+      </div>
+      <ol class="mini-flow" aria-label="Cycle d'une analyse automatique">
+        <li><strong>Ticket créé</strong><span>mis en file, par priorité</span></li>
+        <li><strong>Travailleur IA</strong><span>secrets masqués, contexte borné</span></li>
+        <li><strong>Modèle local</strong><span>réponse structurée, contrôlée par Keryx</span></li>
+        <li><strong>Commentaire interne</strong><span>avis « Utile » ou « À corriger »</span></li>
+        <li><strong>Logs demandés ?</strong><span>l'analyste les colle et relance</span></li>
+      </ol>
+    </article>
+
+    <article id="qualifier" class="tour-step">
+      <div class="tour-text">
+        <p class="step-n">Étape 5</p>
+        <h2>Qualifier et répondre</h2>
+        <p>Cycle de vie ISO/IEC 27035 : Nouveau, En évaluation, puis Faux positif (avec un motif interne) ou En réponse
+          quand l'incident est confirmé, Clôturé, Retour d'expérience. La gravité se qualifie par les dommages et
+          l'importance de l'équipement, selon la grille du client ; Keryx la propose, l'analyste la retient. Marquage
+          TLP 2.0 avec un plancher par client, échéances, astreinte, mode crise. Le retour d'expérience est obligatoire
+          pour un incident Élevé ou Critique.</p>
+      </div>
+      <ol class="mini-flow statuts" aria-label="Statuts d'un ticket">
+        <li><strong>Nouveau</strong></li>
+        <li><strong>En évaluation</strong><span>ou Faux positif, motif interne</span></li>
+        <li><strong>En réponse</strong><span>incident confirmé</span></li>
+        <li><strong>Clôturé</strong></li>
+        <li><strong>Retour d'expérience</strong><span>obligatoire si Élevée ou Critique</span></li>
+      </ol>
+    </article>
+
+    <article id="client" class="tour-step">
+      <div class="tour-text">
+        <p class="step-n">Étape 6</p>
+        <h2>Le client suit son incident</h2>
+        <p>Le client se connecte à son portail. Il voit ses incidents, leur statut et leur gravité, et les seuls éléments
+          que l'équipe a marqués visibles. Il répond au SOC, dépose un fichier, consulte son parc d'agents. Jamais les
+          commentaires internes, les analyses automatiques ni les données d'un autre client. Les notifications ne
+          contiennent que la référence du ticket et un lien.</p>
+      </div>
+      <figure><img src="../assets/captures/vue-client.png" alt="Le même incident vu par le client sur son portail" loading="lazy" width="1400" height="900"></figure>
+    </article>
+
+    <article id="parc" class="tour-step">
+      <div class="tour-text">
+        <p class="step-n">Étape 7</p>
+        <h2>Le parc d'agents</h2>
+        <p>Keryx relève en lecture seule l'API du manager Wazuh de chaque client : agents connectés ou non, versions,
+          systèmes, disponibilité et historique. Un agent déconnecté se voit avant qu'il manque une alerte.</p>
+      </div>
+      <figure><img src="../assets/captures/parc-agents.png" alt="Parc d'agents Wazuh d'un client : état, version, système" loading="lazy" width="1400" height="900"></figure>
+    </article>
+
+    <article id="pilotage" class="tour-step">
+      <div class="tour-text">
+        <p class="step-n">Étape 8</p>
+        <h2>Le pilotage</h2>
+        <p>Le manager suit la charge de l'équipe sur la période choisie, pour un client ou pour tous : tickets
+          créés, clos, ouverts et en retard, échéances tenues, délais moyens de qualification et de résolution, délai
+          d'acquittement par criticité. Rapports périodiques et registre exportable.</p>
+      </div>
+      <figure><img src="../assets/captures/pilotage.png" alt="Tableau de pilotage de l'équipe" loading="lazy" width="1400" height="900"></figure>
+    </article>
+
+    <article id="regles" class="tour-step">
+      <div class="tour-text">
+        <p class="step-n">Étape 9</p>
+        <h2>Les règles de détection</h2>
+        <p>Les faux positifs reviennent ? Le catalogue montre quelle règle les produit. Un réglage est proposé avec ses
+          preuves, validé par un second manager, puis généré en règle Wazuh 4.x. Keryx peut l'envoyer au manager dédié
+          d'un client, le tester en rejouant des alertes réelles et revenir en arrière en un clic. Le bulletin d'état
+          des règles se remet au client en PDF.</p>
+      </div>
+      <div class="stack">
+        <img src="../assets/captures/reglages-kanban.png" alt="Kanban des réglages : à examiner, proposé, validé, déployé, vérifié" loading="lazy" width="1400" height="900">
+        <img src="../assets/captures/reglage-fiche.png" alt="Fiche d'un réglage : preuves, historique et comparaison avant et après" loading="lazy" width="1400" height="900">
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap split">
+    <div>
+      <h2>Essayez-le chez vous</h2>
+      <p>Une fois Keryx installé, une commande crée un client DEMO et dix incidents fictifs : pas besoin de Wazuh pour
+        découvrir l'outil. Rattachez ensuite un compte d'analyste au client DEMO.</p>
+      <p><a class="btn btn-primary" href="../installation/">Installer Keryx</a></p>
+    </div>
+    <pre class="code"><code><span class="c"># dans deploy/docker, après ./install.sh</span>
+docker compose exec keryx python -m keryx.cli demo</code></pre>
+  </div>
+</section>

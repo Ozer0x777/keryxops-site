@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation de Keryx : guides par rôle, questions fréquentes, références</title>
+<meta name="description" content="Documentation de Keryx : prise en main pour l'analyste, le manager, le client et l'administrateur, questions fréquentes et documents de référence (configuration, exploitation, déploiement, sécurité, décisions d'architecture).">
+<link rel="icon" href="../assets/icone-keryxops.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../"><img src="../assets/logo-keryxops.svg" alt="KeryxOps, accueil" height="30" width="148"></a>
+    <nav aria-label="Navigation principale">
+      <a href="../">Produit</a>
+      <a href="../demo/">Démo</a>
+      <a href="../architecture/">Architecture</a>
+      <a href="../installation/">Installation</a>
+      <a href="../documentation/" aria-current="page">Documentation</a>
+      <a href="../securite/">Sécurité</a>
+      <a class="btn btn-ghost" href="https://github.com/Ozer0x777/keryx">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Documentation</p>
+    <h1>Prendre en main Keryx</h1>
+    <p class="lead">Une fiche par rôle, à remettre à chaque personne avec son compte, les questions qui reviennent, et les
+      documents de référence tenus dans le dépôt.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Guides par rôle</h2>
+    <div class="cards cards-2">
+      <article class="card">
+        <h3>Analyste</h3>
+        <ul>
+          <li>Première connexion : mot de passe, double authentification TOTP, codes de secours.</li>
+          <li>La file : cartes de filtre rapide, « Mes tickets », « Non assignés », filtres enregistrés, Kanban.</li>
+          <li>La fiche en onglets : vue générale et qualification, investigation, preuves, communication, retour d'expérience.</li>
+          <li>Un commentaire est interne par défaut ; le rendre visible du client demande confirmation.</li>
+          <li>Le parc d'agents : déconnectés, silencieux, versions en retard.</li>
+        </ul>
+        <p><a href="https://github.com/Ozer0x777/keryx/blob/main/docs/prise-en-main/analyste.md">Fiche analyste</a></p>
+      </article>
+      <article class="card">
+        <h3>Manager d'équipe</h3>
+        <ul>
+          <li>Pilotage : charge, échéances, délais moyens, délai d'acquittement.</li>
+          <li>Rapports périodiques par client et registre en CSV.</li>
+          <li>Affectation en masse, revue quotidienne des critiques non assignés.</li>
+          <li>Actions réservées : détruire une pièce, clore le mode crise, table MITRE, journal d'audit.</li>
+          <li>Règles de détection : valider les réglages proposés par un autre.</li>
+        </ul>
+        <p><a href="https://github.com/Ozer0x777/keryx/blob/main/docs/prise-en-main/manager.md">Fiche manager</a></p>
+      </article>
+      <article class="card">
+        <h3>Client</h3>
+        <ul>
+          <li>« Mes incidents » : statut, gravité, échanges avec le SOC.</li>
+          <li>Répondre au SOC et déposer un fichier (20 Mo au plus, analysé par l'antivirus).</li>
+          <li>« Mon parc » : les machines surveillées et celles qui ne répondent plus.</li>
+          <li>« Mon profil » : sessions actives, mot de passe, codes de secours.</li>
+        </ul>
+        <p><a href="https://github.com/Ozer0x777/keryx/blob/main/docs/prise-en-main/client.md">Fiche client</a></p>
+      </article>
+      <article class="card">
+        <h3>Administrateur</h3>
+        <ul>
+          <li>Mise en service : clients, paramétrage, clés d'API, comptes.</li>
+          <li>Accès d'un client à son indexeur et à l'API de son manager Wazuh.</li>
+          <li>État du système, revue des comptes, sauvegardes, vérification du journal d'audit.</li>
+          <li>L'Admin ne lit pas le contenu des tickets.</li>
+        </ul>
+        <p><a href="https://github.com/Ozer0x777/keryx/blob/main/docs/prise-en-main/administrateur.md">Fiche administrateur</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap narrow">
+    <h2>Questions fréquentes</h2>
+    <div class="faq">
+      <details><summary>Keryx remplace-t-il Wazuh ?</summary>
+        <p>Non. Wazuh détecte ; Keryx prend le relais quand une alerte arrive : ticket, qualification, réponse, preuves,
+          suivi par le client et traçabilité. Il lit aussi l'indexeur et l'API du manager Wazuh, en lecture seule, pour
+          le contexte d'une alerte et le parc d'agents.</p></details>
+      <details><summary>Quelles versions de Wazuh sont prises en charge ?</summary>
+        <p>Wazuh 4.x, vérifié sur un manager 4.14.10. La prise en charge de Wazuh 5 est en préparation.</p></details>
+      <details><summary>Faut-il un accès à Internet ?</summary>
+        <p>Non. Keryx n'appelle aucun service externe par défaut, et sa sortie réseau est fermée à l'installation. Chaque
+          connecteur (messagerie, horodatage, VirusTotal…) s'ouvre par une décision de l'exploitant.</p></details>
+      <details><summary>L'IA envoie-t-elle des données à un tiers ?</summary>
+        <p>Non. Le modèle tourne sur une machine de l'équipe ; Keryx ne parle qu'à ce serveur. La fonction est coupée par
+          défaut, et le modèle ne fait qu'écrire un commentaire interne.</p></details>
+      <details><summary>Plusieurs clients sur la même instance ?</summary>
+        <p>Oui : c'est le cas prévu. Chaque client a sa clé d'API, ses comptes, sa politique ; le cloisonnement est appliqué
+          dans la couche d'accès aux données et vérifié par des tests. Pour aller plus loin, un portail séparé par client.</p></details>
+      <details><summary>Keryx rend-il mon SOC qualifié PDIS ?</summary>
+        <p>Non. Un outil ne qualifie pas un prestataire. Keryx fournit registres, traçabilité et cloisonnement, écrits
+          pour les exigences PDIS et PRIS ; la qualification reste une démarche d'organisation.</p></details>
+      <details><summary>Quelles langues ?</summary>
+        <p>Interface en français et en anglais. Les textes venant de Wazuh et de MITRE restent dans leur langue
+          d'origine.</p></details>
+      <details><summary>Quelle licence ?</summary>
+        <p>MIT. Le code, la documentation et les décisions d'architecture sont publics sur GitHub.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Documents de référence</h2>
+    <div class="cards cards-3">
+      <a class="card card-link" href="https://github.com/Ozer0x777/keryx/blob/main/docs/configuration.md"><h3>Configuration</h3><p>Toutes les variables <code>KERYX_…</code>, avec leurs valeurs par défaut.</p></a>
+      <a class="card card-link" href="https://github.com/Ozer0x777/keryx/blob/main/docs/exploitation.md"><h3>Exploitation</h3><p>Tâches régulières, sauvegarde, restauration, rétention.</p></a>
+      <a class="card card-link" href="https://github.com/Ozer0x777/keryx/blob/main/docs/deploiement-docker.md"><h3>Déploiement Docker</h3><p>Services, HTTPS, durcissement, matrice des flux.</p></a>
+      <a class="card card-link" href="https://github.com/Ozer0x777/keryx/blob/main/docs/deploiement-portail.md"><h3>Portails séparés</h3><p>Console et un portail par client, en TLS mutuel.</p></a>
+      <a class="card card-link" href="https://github.com/Ozer0x777/keryx/blob/main/docs/analyse-llm.md"><h3>Analyse par IA locale</h3><p>Mise en route, validation d'un modèle, limites, données.</p></a>
+      <a class="card card-link" href="https://github.com/Ozer0x777/keryx/blob/main/integrations/wazuh/README.md"><h3>Brancher Wazuh</h3><p>Script d'intégration, cluster, limites observées.</p></a>
+      <a class="card card-link" href="https://github.com/Ozer0x777/keryx/blob/main/docs/securite.md"><h3>Sécurité</h3><p>Modèle de menaces et argumentaire.</p></a>
+      <a class="card card-link" href="https://github.com/Ozer0x777/keryx/tree/main/docs/adr"><h3>Décisions (ADR)</h3><p>Chaque choix technique et sa raison.</p></a>
+      <a class="card card-link" href="https://github.com/Ozer0x777/keryx/blob/main/CHANGELOG.md"><h3>Notes de version</h3><p>Ce qui change à chaque version, et ce qu'il faut lire avant de mettre à jour.</p></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="brand"><img src="../assets/logo-keryxops.svg" alt="KeryxOps" height="24" width="118"></div>
+    <p>keryxops.fr · Keryx (grec <em>kéryx</em>, le héraut qui annonce), licence MIT, © 2026 Ozer0x777.</p>
+    <p class="muted">Captures du banc d'essai : clients, équipements et alertes sont fictifs.</p>
+  </div>
+</footer>
+</body>
+</html>

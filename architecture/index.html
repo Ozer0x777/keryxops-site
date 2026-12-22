@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture de Keryx : composants, flux, cloisonnement par client</title>
+<meta name="description" content="Comment Keryx est construit : une application FastAPI qui sert son interface React, PostgreSQL, le trajet d'une alerte Wazuh, le cloisonnement par client, les frontières de confiance, le déploiement Docker durci et le mode console et portails séparés.">
+<link rel="icon" href="../assets/icone-keryxops.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../"><img src="../assets/logo-keryxops.svg" alt="KeryxOps, accueil" height="30" width="148"></a>
+    <nav aria-label="Navigation principale">
+      <a href="../">Produit</a>
+      <a href="../demo/">Démo</a>
+      <a href="../architecture/" aria-current="page">Architecture</a>
+      <a href="../installation/">Installation</a>
+      <a href="../documentation/">Documentation</a>
+      <a href="../securite/">Sécurité</a>
+      <a class="btn btn-ghost" href="https://github.com/Ozer0x777/keryx">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Architecture</p>
+    <h1>Simple à déployer, cloisonné par construction</h1>
+    <p class="lead">Une seule application FastAPI qui sert aussi son interface React, une base PostgreSQL, un reverse proxy
+      Caddy avec pare-feu applicatif. Wazuh pousse ses alertes ; tout autre service est facultatif et coupé par défaut.</p>
+    <nav class="toc" aria-label="Sur cette page">
+      <ol>
+        <li><a href="#ensemble">Vue d'ensemble</a></li>
+        <li><a href="#alerte">Trajet d'une alerte</a></li>
+        <li><a href="#cloisonnement">Rôles et cloisonnement</a></li>
+        <li><a href="#frontieres">Frontières de confiance</a></li>
+        <li><a href="#deploiement">Déploiement</a></li>
+        <li><a href="#portails">Console et portails séparés</a></li>
+        <li><a href="#ia">IA locale</a></li>
+        <li><a href="#limites">Limites</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section id="ensemble" class="section">
+  <div class="wrap">
+    <h2>Vue d'ensemble</h2>
+    <figure class="schema"><img src="../assets/schemas/vue-ensemble.svg" alt="Schéma : les navigateurs et le manager Wazuh passent par Caddy pour joindre Keryx, qui s'appuie sur PostgreSQL et le stockage des pièces ; les sorties vers SMTP, ClamAV, Keycloak, l'horodatage, syslog, l'indexeur et l'API Wazuh, VirusTotal et le modèle local sont facultatives et coupées par défaut." width="1120" height="550"></figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Composant</th><th scope="col">Rôle</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">API</th><td>Routes REST <code>/api/v1/*</code>, sessions, contrôle d'accès route par route, description OpenAPI</td></tr>
+          <tr><th scope="row">Interface</th><td>Application React construite par Vite et servie par l'API, sans aucune ressource externe (CSP stricte)</td></tr>
+          <tr><th scope="row">Ingestion</th><td>Alerte Wazuh vers ticket pré-rempli, ou rattachement à un ticket ouvert (dédoublonnage)</td></tr>
+          <tr><th scope="row">Base</th><td>SQLAlchemy 2 et migrations Alembic versionnées, appliquées par l'image au démarrage ; PostgreSQL 16</td></tr>
+          <tr><th scope="row">Sécurité</th><td>Argon2id, TOTP, WebAuthn, OpenID Connect, clés d'API par client, secrets chiffrés au repos (AES-256-GCM)</td></tr>
+          <tr><th scope="row">Audit</th><td>Journal en ajout seul, chaîné et scellé (HMAC-SHA256), points de contrôle, export syslog RFC 5424</td></tr>
+          <tr><th scope="row">Preuves</th><td>Pièces jointes, SHA-256, chaîne de possession, quarantaine antivirus, horodatage RFC 3161</td></tr>
+          <tr><th scope="row">Référentiels</th><td>Cycle de vie ISO/IEC 27035, MITRE ATT&amp;CK, ETSI GS ISI, export IODEF</td></tr>
+          <tr><th scope="row">Connecteurs Wazuh</th><td>Contexte d'un ticket dans l'indexeur, parc d'agents dans l'API du manager (lecture seule) ; envoi des règles réglées au manager dédié d'un client, avec un compte d'écriture séparé et l'accord écrit du client</td></tr>
+          <tr><th scope="row">Administration</th><td>Ligne de commande <code>keryx</code>, chaque action tracée au journal d'audit : comptes, clients, clés, sauvegarde</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="alerte" class="section alt">
+  <div class="wrap">
+    <h2>Trajet d'une alerte</h2>
+    <ol class="flow flow-5">
+      <li><span class="n">1</span><h3>Wazuh</h3><p>Une alerte de niveau 7 ou plus déclenche l'intégration <code>custom-keryx</code> sur le manager du client.</p></li>
+      <li><span class="n">2</span><h3>HTTPS</h3><p>Le script l'envoie à Keryx avec la clé d'API du client. Une clé ne sert qu'à l'ingestion, et pour un seul client.</p></li>
+      <li><span class="n">3</span><h3>Ticket</h3><p>Keryx identifie le client par la clé, garde l'alerte brute et son empreinte, ouvre un ticket pré-rempli ou compte une occurrence (même règle, même agent, 15 minutes).</p></li>
+      <li><span class="n">4</span><h3>Équipe</h3><p>L'équipe qualifie, traite, documente et clôt. L'IA locale, si elle est activée, propose une première lecture.</p></li>
+      <li><span class="n">5</span><h3>Client</h3><p>Le client suit son incident sur son portail, et n'y voit que ce qui a été marqué visible pour lui.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="cloisonnement" class="section">
+  <div class="wrap">
+    <h2>Rôles et cloisonnement</h2>
+    <p class="intro-left">Les droits sont vérifiés par le serveur, route par route. Le cloisonnement par client est appliqué dans
+      la couche d'accès aux données, pas dans l'interface, et des tests dédiés le vérifient : un ticket d'un autre client
+      répond « introuvable ».</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Rôle</th><th scope="col">Ce qu'il fait</th><th scope="col">Ce qu'il ne peut pas faire</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Analyste</th><td>Traite les tickets de ses clients : qualification, statut, affectation, commentaires, preuves, contexte Wazuh, VirusTotal, mode crise</td><td>Lire les tickets d'un client qui ne lui est pas rattaché ; détruire une pièce ; administrer les comptes</td></tr>
+          <tr><th scope="row">Manager</th><td>Tout ce que fait l'analyste, plus le pilotage, les rapports, le journal d'audit, la politique des clients, la validation des réglages de règles</td><td>Administrer les comptes, les clients et les clés d'API</td></tr>
+          <tr><th scope="row">Client</th><td>Suit ses incidents, répond au SOC, dépose un fichier, consulte son parc d'agents</td><td>Voir les commentaires internes, les analyses automatiques, le contexte Wazuh, les données d'un autre client</td></tr>
+          <tr><th scope="row">Admin</th><td>Comptes, clients, clés d'API, accès aux connecteurs Wazuh, rétention, état du système, vérification du journal</td><td>Lire le contenu des tickets</td></tr>
+          <tr><th scope="row">Intégration Wazuh</th><td>Envoie une alerte pour le client de sa clé</td><td>Toute autre route ; écrire pour un autre client</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="frontieres" class="section alt">
+  <div class="wrap">
+    <h2>Frontières de confiance</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Frontière</th><th scope="col">Contrôle</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Internet ou réseau client vers Caddy</th><td>TLS 1.2 minimum, 1.3 préféré ; pare-feu applicatif Coraza avec l'OWASP CRS</td></tr>
+          <tr><th scope="row">Caddy vers Keryx</th><td>Seule l'adresse du proxy est de confiance pour les en-têtes transmis ; taille des requêtes bornée avant l'application</td></tr>
+          <tr><th scope="row">Utilisateur vers données</th><td>Session, double authentification, rôle, cloisonnement par client dans la couche d'accès</td></tr>
+          <tr><th scope="row">Keryx vers services externes</th><td>Réseau de sortie fermé par défaut ; TLS vérifié, aucune redirection suivie, délais bornés, secrets chiffrés au repos</td></tr>
+          <tr><th scope="row">Contenu fourni (alertes, pièces, HTML)</th><td>HTML assaini côté serveur, images ré-encodées, archives jamais extraites sur disque, antivirus, échappement à l'affichage</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="deploiement" class="section">
+  <div class="wrap split split-top">
+    <div>
+      <h2>Déploiement par conteneurs, durci</h2>
+      <p>Le kit Docker installe Caddy, Keryx et PostgreSQL, plus des profils facultatifs : antivirus (ClamAV),
+        authentification unique (Keycloak), stockage objet chiffré (Garage), sauvegarde chiffrée planifiée. Il suit la
+        fiche ANSSI-FT-082 sur les déploiements Docker, point par point.</p>
+      <ul class="checks">
+        <li>Aucun conteneur sous root, aucune capability, <code>no-new-privileges</code> partout.</li>
+        <li>Système de fichiers racine en lecture seule, dossiers temporaires en <code>noexec</code>.</li>
+        <li>Un réseau Docker par connexion, presque tous internes, sans route vers l'extérieur.</li>
+        <li>Sortie réseau de Keryx fermée par défaut : rien ne part sans décision de l'exploitant.</li>
+        <li>Mémoire, processeur et nombre de processus plafonnés pour chaque service.</li>
+        <li>Image publiée signée (cosign), avec provenance SLSA et SBOM, vérifiée par le script d'installation.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Réseaux du kit</h3>
+      <ul class="net">
+        <li><code>entree</code> hôte ↔ Caddy</li>
+        <li><code>proxy-keryx</code> Caddy ↔ Keryx <span>interne</span></li>
+        <li><code>keryx-postgres</code> Keryx ↔ PostgreSQL <span>interne</span></li>
+        <li><code>keryx-clamav</code> Keryx ↔ ClamAV <span>interne</span></li>
+        <li><code>keryx-garage</code> Keryx ↔ Garage <span>interne</span></li>
+        <li><code>sauvegarde-postgres</code> sauvegarde ↔ PostgreSQL <span>interne</span></li>
+        <li><code>proxy-keycloak</code>, <code>keycloak-postgres</code>, <code>keycloak-keryx</code> <span>internes</span></li>
+        <li><code>keryx-sortie</code> Keryx → extérieur <span>fermé par défaut</span></li>
+      </ul>
+      <p class="small"><a href="https://github.com/Ozer0x777/keryx/blob/main/docs/deploiement-docker.md">Matrice des flux complète et durcissement détaillé</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="portails" class="section alt">
+  <div class="wrap">
+    <h2>Console et portails séparés par client</h2>
+    <p class="intro-left">Pour un prestataire qui vise la qualification PDIS, le même kit sépare la console d'analyse des portails
+      clients : une machine par client, dans une zone d'échange distincte. Le portail ne contient que ce que son client
+      voit. Il n'a aucun compte d'administration et n'ouvre aucune connexion vers la console.</p>
+    <figure class="schema"><img src="../assets/schemas/console-portails.svg" alt="Schéma : en zone d'analyse, la console Keryx sert l'équipe et reçoit les alertes ; en zone d'échange, un portail par client. La console pousse vers chaque portail en TLS mutuel sur le port 8443 ; les clients n'accèdent qu'à leur portail." width="1120" height="540"></figure>
+    <ul class="checks two-cols">
+      <li>Autorité interne dédiée : le certificat de la console ne sert qu'à s'authentifier comme client, celui d'un portail que comme serveur de son client.</li>
+      <li>La console pousse la vue du client, rejoue chez elle ce qu'il saisit, rapatrie le journal du portail et en vérifie le scellement.</li>
+      <li>Antivirus imposé sur chaque portail, base PostgreSQL propre au portail.</li>
+      <li>Zones, filtrage, chiffrement entre zones et exploitation restent à la charge du prestataire.</li>
+    </ul>
+    <p><a href="https://github.com/Ozer0x777/keryx/blob/main/docs/deploiement-portail.md">Guide complet du déploiement à portails séparés</a></p>
+  </div>
+</section>
+
+<section id="ia" class="section">
+  <div class="wrap split split-top">
+    <div>
+      <h2>IA locale : une fonction isolée</h2>
+      <p>L'analyse automatique est faite par un travailleur interne (<code>keryx travailleur-llm</code>, ou une tâche
+        de fond du processus) qui lit et écrit directement en base.</p>
+      <ul class="checks">
+        <li>Aucune route HTTP, aucun jeton, aucun port nouveau pour le modèle.</li>
+        <li>Un compte de service sans mot de passe utilisable, refusé par toute connexion.</li>
+        <li>Il sait seulement lire un ticket, écrire un commentaire interne et déposer une demande de logs.</li>
+        <li>Une analyse ne lit que les données du client du ticket.</li>
+        <li>Le seul flux sortant va vers le serveur du modèle, sur votre machine : rien ne part chez un tiers.</li>
+      </ul>
+    </div>
+    <ol class="mini-flow" aria-label="Isolation de l'analyse automatique">
+      <li><strong>Base PostgreSQL</strong><span>file des analyses, un verrou</span></li>
+      <li><strong>Travailleur IA</strong><span>sans route HTTP, compte de service</span></li>
+      <li><strong>Serveur du modèle</strong><span>llama-server, Ollama, vLLM… chez vous</span></li>
+      <li><strong>Commentaire interne</strong><span>jamais visible du client</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="limites" class="section alt">
+  <div class="wrap">
+    <h2>Limites, dites franchement</h2>
+    <ul class="checks">
+      <li>Un seul processus Keryx : plusieurs instances et la haute disponibilité n'ont été ni conçues ni testées.</li>
+      <li>Le mode tout-en-un tient sur une machine : il ne réalise pas l'architecture en zones qu'exige PDIS. Le mode console et portails le permet, avec l'infrastructure du prestataire.</li>
+      <li>Les pièces stockées sur disque ne sont pas chiffrées par Keryx : chiffrer le volume, ou utiliser le stockage objet.</li>
+      <li>La sécurité de l'hôte, du réseau et des sauvegardes hors de Keryx reste à la charge de l'exploitant.</li>
+    </ul>
+    <p><a href="https://github.com/Ozer0x777/keryx/blob/main/docs/architecture.md">Architecture</a> · <a href="https://github.com/Ozer0x777/keryx/blob/main/docs/modele-donnees.md">Modèle de données</a> · <a href="https://github.com/Ozer0x777/keryx/tree/main/docs/adr">Décisions d'architecture (ADR)</a> · <a href="https://github.com/Ozer0x777/keryx/blob/main/docs/matrice-tracabilite.md">Matrice de traçabilité</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="brand"><img src="../assets/logo-keryxops.svg" alt="KeryxOps" height="24" width="118"></div>
+    <p>keryxops.fr · Keryx (grec <em>kéryx</em>, le héraut qui annonce), licence MIT, © 2026 Ozer0x777.</p>
+    <p class="muted">Captures du banc d'essai : clients, équipements et alertes sont fictifs.</p>
+  </div>
+</footer>
+</body>
+</html>

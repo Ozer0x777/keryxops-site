@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KeryxOps : gestion des incidents de sécurité pour SOC Wazuh, open source</title>
-<meta name="description" content="KeryxOps : Keryx transforme les alertes Wazuh en tickets d'incident qualifiés, tracés et cloisonnés par client. Open source, écrit pour les exigences PDIS, PRIS et ISO/IEC 27035.">
+<meta name="description" content="KeryxOps : Keryx transforme les alertes Wazuh en tickets d'incident qualifiés, tracés et cloisonnés par client, avec une analyse facultative par une IA locale. Open source, écrit pour les exigences PDIS, PRIS et ISO/IEC 27035.">
 <link rel="icon" href="assets/icone-keryxops.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,20 +13,20 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#"><img src="assets/logo-keryxops.svg" alt="KeryxOps" height="30" width="148"></a>
+    <a class="brand" href="./"><img src="assets/logo-keryxops.svg" alt="KeryxOps, accueil" height="30" width="148"></a>
     <nav aria-label="Navigation principale">
-      <a href="#fonctions">Fonctions</a>
-      <a href="#regles">Règles Wazuh</a>
-      <a href="#securite">Sécurité</a>
-      <a href="#referentiels">Référentiels</a>
-      <a href="#installer">Installer</a>
+      <a href="./" aria-current="page">Produit</a>
+      <a href="demo/">Démo</a>
+      <a href="architecture/">Architecture</a>
+      <a href="installation/">Installation</a>
+      <a href="documentation/">Documentation</a>
+      <a href="securite/">Sécurité</a>
       <a class="btn btn-ghost" href="https://github.com/Ozer0x777/keryx">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main id="contenu">
-
 <section class="hero">
   <div class="wrap hero-in">
     <div class="hero-text">
@@ -36,8 +36,8 @@
         L'équipe le qualifie et le traite, le client suit son incident sur son portail, et chaque action est inscrite
         dans un journal d'audit scellé.</p>
       <div class="cta">
-        <a class="btn btn-primary" href="#installer">Installer en une commande</a>
-        <a class="btn btn-ghost-dark" href="https://github.com/Ozer0x777/keryx">Voir le code</a>
+        <a class="btn btn-primary" href="demo/">Voir la démo guidée</a>
+        <a class="btn btn-ghost-dark" href="installation/">Installer</a>
       </div>
       <ul class="hero-facts">
         <li>Aucun service externe par défaut</li>
@@ -115,9 +115,41 @@
   </div>
 </section>
 
-<section id="regles" class="section alt" aria-labelledby="t-regles">
+<section id="ia" class="section alt" aria-labelledby="t-ia">
   <div class="wrap">
-    <p class="eyebrow center">Nouveau · prochaine version</p>
+    <p class="eyebrow center">Nouveau · version 0.16.0 · facultatif</p>
+    <h2 id="t-ia" class="center">Une première lecture de chaque ticket, par une IA qui reste chez vous</h2>
+    <p class="intro center">Keryx confie chaque nouveau ticket à un modèle de langage installé sur votre machine. Il rédige un
+      brouillon d'analyse pour l'analyste, qui reste seul à décider. Aucune donnée ne part chez un tiers.</p>
+    <div class="split">
+      <ul class="checks">
+        <li><strong>Votre modèle, sur votre machine</strong> : tout serveur compatible avec l'API OpenAI (llama-server, Ollama, vLLM). Keryx n'en impose aucun.</li>
+        <li><strong>Un brouillon, jamais une décision</strong> : un commentaire interne étiqueté « Analyse automatique ». Le modèle ne qualifie rien, ne change ni la gravité ni le statut et n'écrit jamais au client.</li>
+        <li><strong>Des faits vérifiés</strong> : chaque fait cite le champ de l'alerte qui le porte. Keryx contrôle que ces champs et ces valeurs existent, et plafonne la confiance annoncée.</li>
+        <li><strong>Des logs à la demande</strong> : s'il manque des éléments, le modèle demande des logs précis ; l'analyste les colle et relance l'analyse.</li>
+        <li><strong>Mesurée par l'équipe</strong> : chaque version d'analyse reçoit un avis « Utile » ou « À corriger ».</li>
+        <li><strong>Tracée et bornée</strong> : secrets masqués avant l'envoi, une analyse à la fois, chacune inscrite au journal d'audit avec le modèle, la version du prompt et l'empreinte du texte envoyé.</li>
+      </ul>
+      <figure class="ia-card">
+        <div class="ia-head"><span class="ia-tag">Analyse automatique</span><span class="ia-meta">Commentaire interne · équipe SOC seulement</span></div>
+        <dl>
+          <dt>Résumé</dt><dd>Ce que montre l'alerte, en quelques phrases.</dd>
+          <dt>Faits relevés</dt><dd>Chacun avec le champ qui le porte : <code>agent.name</code>, <code>data.srcip</code>…</dd>
+          <dt>Points à trancher</dt><dd>Les questions que l'analyste doit se poser.</dd>
+          <dt>Confiance</dt><dd>Annoncée par le modèle, plafonnée par Keryx.</dd>
+          <dt>Éléments manquants</dt><dd>Et, au besoin, une demande de logs.</dd>
+          <dt>Contrôles Keryx</dt><dd>Part des faits retrouvés dans l'alerte.</dd>
+        </dl>
+        <div class="ia-actions" aria-hidden="true"><span>Utile</span><span>À corriger</span></div>
+        <figcaption>Structure d'une analyse automatique (illustration, pas une capture).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="regles" class="section" aria-labelledby="t-regles">
+  <div class="wrap">
+    <p class="eyebrow center">Nouveau · version 0.16.0</p>
     <h2 id="t-regles" class="center">Moins de bruit, des règles de détection suivies</h2>
     <p class="intro center">Les mêmes faux positifs reviennent d'une semaine à l'autre ? Keryx montre quelle règle les produit,
       propose un réglage, le fait valider par un second manager et vérifie son effet.</p>
@@ -175,6 +207,7 @@
         reverse proxy Caddy, crée le premier compte Admin et affiche le bloc à coller dans Wazuh.</p>
       <p class="muted">Profils facultatifs : antivirus (ClamAV), authentification unique (Keycloak), stockage objet
         chiffré (Garage), sauvegarde chiffrée planifiée.</p>
+      <p><a class="btn btn-primary" href="installation/">Guide d'installation pas à pas</a></p>
     </div>
     <div>
       <pre class="code"><code><span class="c"># Docker</span>
@@ -193,17 +226,28 @@ cd keryx/deploy/docker &amp;&amp; ./install.sh
   </div>
 </section>
 
+<section class="section" aria-labelledby="t-plus">
+  <div class="wrap">
+    <h2 id="t-plus" class="center">Pour aller plus loin</h2>
+    <div class="cards">
+      <a class="card card-link" href="demo/"><h3>Démo guidée</h3><p>De l'alerte Wazuh au retour d'expérience, écran par écran.</p></a>
+      <a class="card card-link" href="architecture/"><h3>Architecture</h3><p>Composants, flux, cloisonnement par client, console et portails séparés.</p></a>
+      <a class="card card-link" href="installation/"><h3>Installation</h3><p>Docker, HTTPS, premier compte, branchement de Wazuh, options.</p></a>
+      <a class="card card-link" href="documentation/"><h3>Documentation</h3><p>Guides par rôle, questions fréquentes, références.</p></a>
+    </div>
+  </div>
+</section>
+
 <section class="section final">
   <div class="wrap center">
     <h2>Prêt à brancher votre Wazuh ?</h2>
     <p class="intro center">Keryx est libre, sous licence MIT. Le code, la documentation et les décisions d'architecture sont publics.</p>
     <div class="cta center-cta">
       <a class="btn btn-primary" href="https://github.com/Ozer0x777/keryx">Le projet sur GitHub</a>
-      <a class="btn btn-ghost-light" href="https://github.com/Ozer0x777/keryx/tree/main/docs">Lire la documentation</a>
+      <a class="btn btn-ghost-light" href="documentation/">Lire la documentation</a>
     </div>
   </div>
 </section>
-
 </main>
 
 <footer class="foot">

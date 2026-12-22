@@ -1,0 +1,157 @@
+<!--
+titre: Installer Keryx : guide pas à pas (Docker, HTTPS, Wazuh, IA locale)
+description: Installer Keryx avec Docker en quelques minutes : prérequis, script d'installation, HTTPS, premier compte Admin, clients et clés d'API, branchement du manager Wazuh, options (antivirus, SSO, stockage objet, sauvegarde, IA locale), sauvegarde et mise à jour.
+chemin: installation
+-->
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Installation</p>
+    <h1>Keryx en service, pas à pas</h1>
+    <p class="lead">Un script installe tout sur une machine Linux avec Docker : Keryx, PostgreSQL et le reverse proxy
+      Caddy. Il génère les secrets, crée le premier compte Admin et affiche le bloc à coller dans Wazuh.</p>
+    <nav class="toc" aria-label="Étapes de l'installation">
+      <ol>
+        <li><a href="#prerequis">Prérequis</a></li>
+        <li><a href="#installer">Installer</a></li>
+        <li><a href="#admin">Premier compte Admin</a></li>
+        <li><a href="#clients">Clients, clés et comptes</a></li>
+        <li><a href="#wazuh">Brancher Wazuh</a></li>
+        <li><a href="#options">Options</a></li>
+        <li><a href="#ia">IA locale</a></li>
+        <li><a href="#sauvegarder">Sauvegarder</a></li>
+        <li><a href="#exploiter">Au quotidien</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section class="section doc">
+  <div class="wrap narrow">
+
+    <h2 id="prerequis"><span class="n">1</span>Prérequis</h2>
+    <ul>
+      <li>Une machine Linux avec Docker Engine et <code>docker compose</code> 2.24 ou plus récent.</li>
+      <li>Les ports 80 et 443 libres ; pour une vraie mise en service, un nom de domaine qui pointe vers la machine.</li>
+      <li>Mémoire relevée au repos : environ 130 Mo pour Keryx, sa base et le proxy ; 1 Go de plus avec l'antivirus, 0,5 Go avec Keycloak.</li>
+    </ul>
+    <p class="callout">Le kit tout-en-un convient aux essais, aux démonstrations et au SOC qui ne vise pas la qualification.
+      Pour séparer console et portails clients, voir <a href="../architecture/#portails">l'architecture</a>.</p>
+
+    <h2 id="installer"><span class="n">2</span>Installer</h2>
+    <p>Récupérer le kit de la version voulue, puis lancer le script. Avec l'image publiée, le script la télécharge au
+      lieu de la construire et <strong>vérifie toujours sa signature</strong> avant de l'utiliser.</p>
+    <pre class="code"><code>git clone --branch v0.16.0 https://github.com/Ozer0x777/keryx.git
+cd keryx/deploy/docker
+
+<span class="c"># image publiée et signée (recommandé)</span>
+KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.16.0 ./install.sh
+
+<span class="c"># ou image construite sur place</span>
+./install.sh</code></pre>
+    <p>Le script pose quatre questions :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Question</th><th scope="col">Réponses</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Mode HTTPS</th><td><code>acme</code> : certificat obtenu et renouvelé automatiquement (donner l'adresse de l'annuaire ACME de l'autorité choisie : il n'y en a pas par défaut). <code>fourni</code> : votre certificat, déposé dans <code>certs/keryx.crt</code> et <code>certs/keryx.key</code>. <code>local</code> : essai sur cette machine.</td></tr>
+          <tr><th scope="row">Nom de domaine</th><td>Celui tapé dans le navigateur et dans Wazuh ; <code>localhost</code> en mode <code>local</code>.</td></tr>
+          <tr><th scope="row">Profils</th><td>Aucun, ou une liste parmi <code>antivirus</code>, <code>sso</code>, <code>objets</code>, <code>sauvegarde</code>.</td></tr>
+          <tr><th scope="row">Sorties réseau</th><td><code>non</code> par défaut. <code>oui</code> si Keryx doit envoyer des courriels, horodater, lire un indexeur Wazuh, exporter son audit, interroger VirusTotal ou joindre le modèle d'IA.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Sans question, par exemple pour un essai local sur d'autres ports :</p>
+    <pre class="code"><code>KERYX_NON_INTERACTIF=1 KERYX_HTTPS_MODE=local KERYX_HTTP_PORT=8080 KERYX_HTTPS_PORT=8443 \
+  KERYX_PROFILES=antivirus,sauvegarde ./install.sh</code></pre>
+
+    <h2 id="admin"><span class="n">3</span>Premier compte Admin</h2>
+    <p>À la fin, le script affiche <strong>une seule fois</strong> l'identifiant, le mot de passe temporaire et le code
+      d'activation du compte Admin. À la première connexion, l'Admin choisit son mot de passe et enregistre sa double
+      authentification (application TOTP ou clé de sécurité WebAuthn). Elle est obligatoire pour tous les comptes.</p>
+    <p class="callout">L'Admin gère la plateforme mais <strong>ne lit pas le contenu des tickets</strong> : créez des comptes
+      d'analyste et de manager distincts pour l'équipe.</p>
+
+    <h2 id="clients"><span class="n">4</span>Clients, clés et comptes</h2>
+    <ol>
+      <li><strong>Clients</strong> : créer chaque client avec une clé courte (<code>ACME</code>), puis le paramétrer : grille de gravité, délais cibles, contacts de notification, rétention des alertes, et au besoin la lecture de son indexeur et de l'API de son manager Wazuh.</li>
+      <li><strong>Clé d'API</strong> : une clé d'ingestion par client et par manager Wazuh, affichée une seule fois (Administration &gt; Clés d'API, ou en ligne de commande).</li>
+      <li><strong>Comptes</strong> : analystes et managers rattachés aux clients qu'ils suivent, comptes clients rattachés à un seul client. Chacun reçoit un code d'activation.</li>
+    </ol>
+    <pre class="code"><code>docker compose exec keryx python -m keryx.cli add-api-key ACME wazuh-manager-01</code></pre>
+
+    <h2 id="wazuh"><span class="n">5</span>Brancher Wazuh</h2>
+    <p>Sur le manager Wazuh du client, installer le script d'intégration fourni dans <code>integrations/wazuh/</code> :</p>
+    <pre class="code"><code>sudo cp custom-keryx.py custom-keryx /var/ossec/integrations/
+sudo chmod 750 /var/ossec/integrations/custom-keryx /var/ossec/integrations/custom-keryx.py
+sudo chown root:wazuh /var/ossec/integrations/custom-keryx /var/ossec/integrations/custom-keryx.py</code></pre>
+    <p>Puis déclarer l'intégration dans <code>/var/ossec/etc/ossec.conf</code> et redémarrer le manager :</p>
+    <pre class="code"><code>&lt;integration&gt;
+  &lt;name&gt;custom-keryx&lt;/name&gt;
+  &lt;hook_url&gt;https://keryx.exemple.eu/api/v1/ingest/wazuh&lt;/hook_url&gt;
+  &lt;api_key&gt;kx_CLE_DU_CLIENT&lt;/api_key&gt;
+  &lt;level&gt;7&lt;/level&gt;
+  &lt;alert_format&gt;json&lt;/alert_format&gt;
+&lt;/integration&gt;</code></pre>
+    <pre class="code"><code>sudo systemctl restart wazuh-manager
+sudo tail -f /var/ossec/logs/integrations.log     <span class="c"># traces de l'intégration</span></code></pre>
+    <ul>
+      <li><strong>Cluster Wazuh</strong> : le bloc et le script vont sur chaque nœud qui analyse des agents, pas seulement sur le maître.</li>
+      <li><strong>Certificat d'une autorité privée</strong> (modes <code>local</code> ou <code>fourni</code>) : donner son certificat au script par la variable <code>KERYX_CA_BUNDLE</code> du service <code>wazuh-manager</code>.</li>
+      <li><strong>Pas encore de Wazuh ?</strong> <code>docker compose exec keryx python -m keryx.cli demo</code> crée un client DEMO et dix incidents fictifs.</li>
+    </ul>
+
+    <h2 id="options"><span class="n">6</span>Options</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Profil ou réglage</th><th scope="col">Ce qu'il ajoute</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>antivirus</code></th><td>ClamAV : chaque pièce est analysée, un fichier infecté part en quarantaine chiffrée, jamais supprimé</td></tr>
+          <tr><th scope="row"><code>sso</code></th><td>Keycloak avec deux royaumes, équipe SOC et clients ; déconnexion propagée</td></tr>
+          <tr><th scope="row"><code>objets</code></th><td>Stockage objet Garage : pièces chiffrées hors de la base</td></tr>
+          <tr><th scope="row"><code>sauvegarde</code></th><td>Archive chiffrée chaque jour, les 14 dernières gardées</td></tr>
+          <tr><th scope="row">Messagerie, horodatage, syslog</th><td>Réglés dans <code>.env</code>, avec la sortie réseau ouverte</td></tr>
+          <tr><th scope="row">VirusTotal</th><td>Coupé par défaut : service hors de l'Union européenne, dérogation à décider, et accord de chaque client</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Ajouter un profil : l'ajouter à <code>COMPOSE_PROFILES</code> dans <code>.env</code>, puis relancer <code>./install.sh</code>.</p>
+
+    <h2 id="ia"><span class="n">7</span>IA locale (facultative)</h2>
+    <p>Keryx n'impose aucun modèle : il lui faut un serveur compatible avec l'API OpenAI et ses sorties JSON contraintes
+      (par exemple <code>llama-server</code>), installé sur une machine de l'équipe. Dans <code>.env</code> :</p>
+    <pre class="code"><code>KERYX_SORTIE_FERMEE=false
+KERYX_LLM_ACTIF=true
+KERYX_LLM_URL=http://serveur-du-modele:18085     <span class="c"># joignable depuis le conteneur</span>
+KERYX_LLM_MODELE=modele-local
+<span class="c"># KERYX_LLM_CLE_API=…                           si le serveur est protégé par une clé</span></code></pre>
+    <p>Puis <code>docker compose up -d</code>. Avant de s'y fier, validez le modèle sur 30 à 50 de vos tickets :</p>
+    <pre class="code"><code>docker compose exec keryx python -m keryx.cli analyser-llm --nombre 40 --refaire</code></pre>
+    <p class="callout">Le choix du modèle, ses réglages et la validation de la qualité sont à la charge de l'exploitant.
+      Rejouez l'échantillon à chaque changement de modèle. <a href="https://github.com/Ozer0x777/keryx/blob/main/docs/analyse-llm.md">Guide complet de l'analyse par IA locale</a></p>
+
+    <h2 id="sauvegarder"><span class="n">8</span>Sauvegarder, tout de suite</h2>
+    <ol>
+      <li><strong><code>deploy/docker/.env</code></strong> contient <code>KERYX_SECRET_KEY</code>, la clé maîtresse. Perdue, elle emporte les secrets de double authentification, les accès aux connecteurs et toutes les sauvegardes. Copiez-la hors de la machine, à part des sauvegardes.</li>
+      <li><strong>Les données</strong> : avec le profil <code>sauvegarde</code>, copiez régulièrement les archives ailleurs.</li>
+    </ol>
+    <pre class="code"><code>docker compose cp sauvegarde:/sauvegardes ./copie-des-sauvegardes</code></pre>
+
+    <h2 id="exploiter"><span class="n">9</span>Au quotidien</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Besoin</th><th scope="col">Commande, dans <code>deploy/docker</code></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">État</th><td><code>docker compose ps</code></td></tr>
+          <tr><th scope="row">Journaux</th><td><code>docker compose logs -f keryx</code></td></tr>
+          <tr><th scope="row">Vérifier le journal d'audit</th><td><code>docker compose exec keryx python -m keryx.cli verify-audit</code></td></tr>
+          <tr><th scope="row">Changer un réglage</th><td>Modifier <code>.env</code>, puis <code>docker compose up -d</code></td></tr>
+          <tr><th scope="row">Mettre à jour</th><td>Lire d'abord les notes de version. Récupérer le kit de la nouvelle version (<code>git fetch --tags</code>, <code>git checkout vX.Y.Z</code>) ; avec l'image publiée, mettre ce numéro dans <code>KERYX_VERSION</code> de <code>.env</code> ; puis <code>./install.sh</code>. Les migrations s'appliquent au démarrage</td></tr>
+          <tr><th scope="row">Arrêter</th><td><code>./uninstall.sh</code> : conteneurs retirés, volumes et <code>.env</code> conservés</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="callout">Durcissement de l'hôte (espace de noms utilisateur, quotas, export des journaux) et matrice des flux :
+      <a href="https://github.com/Ozer0x777/keryx/blob/main/docs/deploiement-docker.md">référence du déploiement Docker</a>. Vérifier une image à la main :
+      <a href="../securite/#verifier">page Sécurité</a>.</p>
+  </div>
+</section>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sécurité de Keryx : garanties, modèle de menaces, livraison vérifiable</title>
+<meta name="description" content="Ce que Keryx garantit et ce qui reste à l'exploitant, le modèle de menaces, les principes appliqués, la chaîne d'approvisionnement (images signées, provenance SLSA, SBOM) et comment signaler une vulnérabilité.">
+<link rel="icon" href="../assets/icone-keryxops.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../"><img src="../assets/logo-keryxops.svg" alt="KeryxOps, accueil" height="30" width="148"></a>
+    <nav aria-label="Navigation principale">
+      <a href="../">Produit</a>
+      <a href="../demo/">Démo</a>
+      <a href="../architecture/">Architecture</a>
+      <a href="../installation/">Installation</a>
+      <a href="../documentation/">Documentation</a>
+      <a href="../securite/" aria-current="page">Sécurité</a>
+      <a class="btn btn-ghost" href="https://github.com/Ozer0x777/keryx">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Sécurité</p>
+    <h1>Ce que Keryx protège, et comment le vérifier</h1>
+    <p class="lead">Un outil qui manipule les incidents de plusieurs clients doit être lui-même irréprochable. Voici ce qu'il
+      garantit, ce qui reste à votre charge, et comment vérifier ce que vous installez.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split split-top">
+    <div>
+      <h2>Ce que Keryx garantit</h2>
+      <ul class="checks">
+        <li><strong>Cloisonnement par client</strong> : aucun accès aux données d'un autre client ; un ticket d'un autre client répond « introuvable ».</li>
+        <li><strong>Séparation des rôles</strong> : l'Admin gère sans lire les tickets ; le client ne voit que ce qui lui est destiné.</li>
+        <li><strong>Authentification forte</strong> : Argon2id et second facteur obligatoire (TOTP ou WebAuthn), ou OpenID Connect.</li>
+        <li><strong>Traçabilité</strong> : journal chaîné et scellé ; une modification casse la chaîne et se voit à la vérification.</li>
+        <li><strong>Intégrité des preuves</strong> : SHA-256, chaîne de possession, horodatage RFC 3161 en option.</li>
+        <li><strong>Secrets chiffrés au repos</strong> : AES-256-GCM.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Ce qui reste à l'exploitant</h2>
+      <ul class="checks checks-warn">
+        <li>La sécurité du serveur, du réseau, du proxy TLS et des sauvegardes hors de Keryx.</li>
+        <li>La conservation de la clé maîtresse <code>KERYX_SECRET_KEY</code>, à part des sauvegardes.</li>
+        <li>Le chiffrement du volume des pièces stockées sur disque.</li>
+        <li>La disponibilité : un seul processus, pas de haute disponibilité.</li>
+        <li>La qualification : un outil ne qualifie pas un prestataire.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <h2>Modèle de menaces</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Acteur</th><th scope="col">Ce qu'il cherche</th><th scope="col">Réponse de Keryx</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Attaquant externe</th><td>Les incidents de plusieurs clients</td><td>Pare-feu applicatif, second facteur obligatoire, limites de débit, surface d'API sans session listée et testée</td></tr>
+          <tr><th scope="row">Client malveillant</th><td>Les données d'un autre client, plus de droits</td><td>Cloisonnement dans la couche d'accès aux données, rôle vérifié route par route</td></tr>
+          <tr><th scope="row">Analyste ou Admin malveillant</th><td>Effacer une trace, lire au-delà de son rôle</td><td>Journal scellé exporté en syslog, Admin sans accès aux tickets</td></tr>
+          <tr><th scope="row">Alerte ou pièce piégée</th><td>Script, code dans un fichier, épuisement des ressources</td><td>HTML assaini côté serveur, CSP stricte, images ré-encodées, archives lues en mémoire avec budget, antivirus</td></tr>
+          <tr><th scope="row">Service externe usurpé</th><td>Injecter des données, voler des secrets</td><td>TLS vérifié, aucune redirection suivie, délais bornés, réponses validées</td></tr>
+          <tr><th scope="row">Dépendance compromise</th><td>Code malveillant à la livraison</td><td>Versions figées par empreinte, audits bloquants, images et actions épinglées</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="verifier" class="section">
+  <div class="wrap split split-top">
+    <div>
+      <h2>Une livraison vérifiable</h2>
+      <p>À chaque version, l'image est construite par GitHub Actions depuis un commit de <code>main</code>, passé par une
+        demande de fusion et les contrôles obligatoires. Elle est publiée sur <code>ghcr.io</code> sans étiquette
+        <code>latest</code>, avec une attestation de provenance SLSA et une SBOM, et signée sans clé par cosign.
+        Le script d'installation refuse une image dont la signature n'est pas valide.</p>
+      <ul class="checks">
+        <li>Tests sous SQLite et PostgreSQL, parcours de bout en bout dans un navigateur, fuzzing des entrées.</li>
+        <li>CodeQL, OpenSSF Scorecard, signature DCO de chaque commit.</li>
+        <li>pip-audit, npm audit et Grype, veille et registre des vulnérabilités tenus dans le dépôt.</li>
+      </ul>
+    </div>
+    <pre class="code"><code><span class="c"># cosign 3 ou plus récent</span>
+cosign verify ghcr.io/ozer0x777/keryx:0.16.0 \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-trigger push \
+  --certificate-identity-regexp '(?i)^https://github\.com/Ozer0x777/keryx/\.github/workflows/publication\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
+
+<span class="c"># provenance</span>
+gh attestation verify oci://ghcr.io/ozer0x777/keryx:0.16.0 \
+  --repo Ozer0x777/keryx \
+  --signer-workflow Ozer0x777/keryx/.github/workflows/publication.yml</code></pre>
+  </div>
+</section>
+
+<section class="section dark">
+  <div class="wrap center">
+    <h2>Signaler une vulnérabilité</h2>
+    <p class="intro center lead-dark">N'ouvrez pas d'issue publique. Utilisez le signalement privé de GitHub : accusé de réception visé
+      sous 7 jours, première analyse sous 14 jours. Rapports acceptés en français et en anglais.</p>
+    <div class="cta center-cta">
+      <a class="btn btn-primary" href="https://github.com/Ozer0x777/keryx/security/advisories/new">Signaler en privé</a>
+      <a class="btn btn-ghost-dark" href="https://github.com/Ozer0x777/keryx/blob/main/SECURITY.md">Politique de sécurité</a>
+      <a class="btn btn-ghost-dark" href="https://github.com/Ozer0x777/keryx/blob/main/docs/securite.md">Argumentaire complet</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="brand"><img src="../assets/logo-keryxops.svg" alt="KeryxOps" height="24" width="118"></div>
+    <p>keryxops.fr · Keryx (grec <em>kéryx</em>, le héraut qui annonce), licence MIT, © 2026 Ozer0x777.</p>
+    <p class="muted">Captures du banc d'essai : clients, équipements et alertes sont fictifs.</p>
+  </div>
+</footer>
+</body>
+</html>

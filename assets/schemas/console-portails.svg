@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" role="img" aria-labelledby="tz dz">
+<title id="tz">Console et portails séparés par client</title>
+<desc id="dz">Dans la zone d'analyse, la console Keryx reçoit les alertes Wazuh et sert l'équipe. Dans la zone d'échange, chaque client a son portail sur sa propre machine. La console pousse vers chaque portail en TLS mutuel ; aucun portail n'ouvre de connexion vers la console.</desc>
+<style>
+  text { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #16191F; }
+  .t { font-size: 15px; font-weight: 700; }
+  .s { font-size: 12.5px; fill: #5B6472; }
+  .w { fill: #FFFFFF; } .wm { fill: #A3ADBA; font-size: 12.5px; }
+  .z { font-size: 12px; font-weight: 700; letter-spacing: .1em; fill: #5B6472; }
+  .box { fill: #FFFFFF; stroke: #CDD2DA; stroke-width: 1.2; }
+  .dark { fill: #10151C; stroke: #10151C; }
+  .acc { fill: #EEF3FD; stroke: #1F5FD1; stroke-width: 1.5; }
+  .chip { fill: #FFFFFF; stroke: #CDD2DA; }
+  .in { fill: #FFFFFF; stroke: #BFD0F2; }
+  .zone { fill: #F4F5F7; stroke: #AEB6C2; stroke-dasharray: 6 5; }
+  .ln { stroke: #1F5FD1; stroke-width: 2; fill: none; marker-end: url(#f); }
+  .lg { stroke: #7C8696; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; marker-end: url(#g); }
+  .lab { font-size: 12px; fill: #1F5FD1; font-weight: 600; }
+</style>
+<defs>
+  <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F5FD1"/></marker>
+  <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7C8696"/></marker>
+</defs>
+<rect class="zone" x="20" y="30" width="470" height="460" rx="12"/><text class="z" x="40" y="60">ZONE D'ANALYSE</text>
+<rect class="box" x="40" y="80" width="205" height="62" rx="10"/><text class="t" x="142" y="107" text-anchor="middle">Équipe SOC</text><text class="s" x="142" y="128" text-anchor="middle">navigateurs</text>
+<rect class="box" x="265" y="80" width="205" height="62" rx="10"/><text class="t" x="367" y="107" text-anchor="middle">Managers Wazuh</text><text class="s" x="367" y="128" text-anchor="middle">alertes de tous les clients</text>
+<path class="ln" d="M142 142 L142 188"/><path class="ln" d="M367 142 L367 188"/>
+<rect class="dark" x="40" y="190" width="430" height="200" rx="12"/>
+<text class="t w" x="255" y="224" text-anchor="middle">Console Keryx</text><text class="wm" x="255" y="246" text-anchor="middle">KERYX_MODE=console</text>
+<text class="wm" x="255" y="282" text-anchor="middle">tous les clients, équipe seulement</text>
+<text class="wm" x="255" y="306" text-anchor="middle">Caddy + pare-feu applicatif, PostgreSQL, ClamAV</text>
+<text class="wm" x="255" y="330" text-anchor="middle">seule à envoyer les notifications (SMTP)</text>
+<text class="wm" x="255" y="354" text-anchor="middle">rapatrie et vérifie le journal de chaque portail</text>
+<text class="s" x="255" y="425" text-anchor="middle">Le rôle Client ne s'y connecte pas.</text>
+<rect class="zone" x="630" y="30" width="470" height="460" rx="12"/><text class="z" x="650" y="60">ZONE D'ÉCHANGE · UNE MACHINE PAR CLIENT</text>
+<rect class="acc" x="650" y="80" width="430" height="150" rx="12"/>
+<text class="t" x="865" y="112" text-anchor="middle">Portail ACME</text><text class="s" x="865" y="134" text-anchor="middle">KERYX_MODE=portail</text>
+<text class="s" x="865" y="162" text-anchor="middle" style="fill:#16191F">ce que le client voit, rien d'autre</text>
+<text class="s" x="865" y="184" text-anchor="middle" style="fill:#16191F">Caddy + pare-feu, PostgreSQL, ClamAV</text>
+<text class="s" x="865" y="206" text-anchor="middle" style="fill:#16191F">aucun compte d'administration</text>
+<rect class="acc" x="650" y="255" width="430" height="100" rx="12"/>
+<text class="t" x="865" y="290" text-anchor="middle">Portail DELTA</text><text class="s" x="865" y="314" text-anchor="middle" style="fill:#16191F">même kit, sa propre machine</text><text class="s" x="865" y="336" text-anchor="middle">…un portail par client</text>
+<rect class="box" x="650" y="390" width="430" height="70" rx="10"/><text class="t" x="865" y="420" text-anchor="middle">Navigateurs des clients</text><text class="s" x="865" y="442" text-anchor="middle">chacun vers son seul portail, en HTTPS</text>
+<path class="ln" d="M865 390 L865 357"/><path class="ln" d="M1080 425 C1112 425 1112 155 1083 155"/>
+<path class="ln" d="M470 250 C560 250 560 155 648 155"/><path class="ln" d="M470 330 C560 330 560 305 648 305"/>
+<text class="lab" x="560" y="368" text-anchor="middle">TLS mutuel, port 8443</text>
+<text class="s" x="560" y="388" text-anchor="middle">à l'initiative</text><text class="s" x="560" y="406" text-anchor="middle">de la console</text>
+<text class="s" x="560" y="522" text-anchor="middle">Le portail n'ouvre aucune connexion vers la console : elle lui pousse la vue du client, puis vient chercher ses saisies et son journal.</text>
+</svg>

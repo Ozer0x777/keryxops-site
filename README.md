@@ -3,34 +3,48 @@
 Site de présentation de Keryx, gestion des incidents de sécurité pour SOC Wazuh, open source :
 https://github.com/Ozer0x777/keryx
 
-Page statique (HTML et CSS), sans dépendance, sans outil de construction et sans ressource externe : ni police en
-ligne, ni CDN, ni mesure d'audience.
+Site statique (HTML et CSS), sans dépendance et sans ressource externe : ni police en ligne, ni CDN, ni mesure
+d'audience, ni JavaScript.
 
-## Contenu
+## Pages
+
+| Adresse | Source | Contenu |
+|---|---|---|
+| `/` | `pages/index.html` | Présentation, IA locale, règles de détection, sécurité, référentiels |
+| `/demo/` | `pages/demo.html` | Visite guidée, de l'alerte Wazuh au retour d'expérience |
+| `/architecture/` | `pages/architecture.html` | Composants, trajet d'une alerte, cloisonnement, déploiement, console et portails |
+| `/installation/` | `pages/installation.html` | Installation pas à pas, branchement de Wazuh, options, IA locale |
+| `/documentation/` | `pages/documentation.html` | Guides par rôle, questions fréquentes, références |
+| `/securite/` | `pages/securite.html` | Garanties, modèle de menaces, vérification des images, signalement |
+
+## Modifier une page
+
+Les pages publiées (`index.html` et `<page>/index.html`) sont produites, ne pas les modifier à la main :
+
+1. modifier la source dans `pages/` (en tête : titre, description et chemin), le gabarit commun dans
+   `gabarit.html` (en-tête, navigation, pied de page) ou les styles dans `style.css` ;
+2. lancer `python3 construire.py` (Python 3, aucune dépendance) ;
+3. vérifier en local : `python3 -m http.server` puis http://localhost:8000 ;
+4. commiter les sources et les pages produites : GitHub Pages sert les fichiers tels quels.
+
+Le contenu suit la documentation du dépôt de Keryx, qui fait foi : en cas d'écart, corriger le site.
+
+## Fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | La page |
 | `style.css` | Styles, aux couleurs de l'interface de Keryx |
 | `assets/logo-keryxops.svg` | Logo pour fond sombre |
 | `assets/logo-keryxops-clair.svg` | Logo pour fond clair (documents, PDF) |
 | `assets/icone-keryxops.svg` | Icône seule (onglet, avatar) |
 | `assets/captures/` | Captures de Keryx prises sur le banc d'essai : clients, équipements et alertes fictifs |
+| `assets/schemas/` | Schémas d'architecture (SVG dessinés à la main) |
 | `CNAME` | Domaine du site pour GitHub Pages |
 
-## Voir en local
+## Publication (GitHub Pages)
 
-Ouvrir `index.html` dans un navigateur.
-
-## Publier (GitHub Pages)
-
-1. Réglages du dépôt, Pages : source « Deploy from a branch », branche `main`, dossier `/`.
-2. Chez le registrar de `keryxops.fr` : enregistrements A et AAAA de l'apex vers les adresses de GitHub Pages
-   (documentation GitHub « Managing a custom domain for your GitHub Pages site »), et `www` en CNAME vers
-   `ozer0x777.github.io`.
-3. Une fois le DNS vérifié par GitHub : cocher « Enforce HTTPS ».
-
-Le site publié est public, même si le dépôt est privé.
+Source « Deploy from a branch », branche `main`, dossier `/`, domaine `keryxops.fr`, HTTPS imposé. Le DNS de
+l'apex pointe vers les adresses de GitHub Pages, `www` en CNAME vers `ozer0x777.github.io`.
 
 ## Contribuer
 
