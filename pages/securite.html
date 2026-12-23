@@ -17,10 +17,10 @@ chemin: securite
     <div>
       <h2>Ce que Keryx garantit</h2>
       <ul class="checks">
-        <li><strong>Cloisonnement par client</strong> : aucun accès aux données d'un autre client ; un ticket d'un autre client répond « introuvable ».</li>
+        <li><strong>Cloisonnement par client</strong> : aucun accès aux données d'un autre client ; un ticket d'un autre client répond « introuvable ». Trois barrières indépendantes : les routes, le filtre de l'accès aux données, la Row-Level Security de PostgreSQL.</li>
         <li><strong>Séparation des rôles</strong> : l'Admin gère sans lire les tickets ; le client ne voit que ce qui lui est destiné.</li>
         <li><strong>Authentification forte</strong> : Argon2id et second facteur obligatoire (TOTP ou WebAuthn), ou OpenID Connect.</li>
-        <li><strong>Traçabilité</strong> : journal chaîné et scellé ; une modification casse la chaîne et se voit à la vérification.</li>
+        <li><strong>Traçabilité</strong> : journal chaîné et scellé, vérifié automatiquement chaque jour avec un point de contrôle ; une modification ou une suppression casse la chaîne et est signalée.</li>
         <li><strong>Intégrité des preuves</strong> : SHA-256, chaîne de possession, horodatage RFC 3161 en option.</li>
         <li><strong>Secrets chiffrés au repos</strong> : AES-256-GCM.</li>
       </ul>
@@ -31,7 +31,7 @@ chemin: securite
         <li>La sécurité du serveur, du réseau, du proxy TLS et des sauvegardes hors de Keryx.</li>
         <li>La conservation de la clé maîtresse <code>KERYX_SECRET_KEY</code>, à part des sauvegardes.</li>
         <li>Le chiffrement du volume des pièces stockées sur disque.</li>
-        <li>La disponibilité : un seul processus, pas de haute disponibilité.</li>
+        <li>La disponibilité : une seule instance de l'API, pas de haute disponibilité.</li>
         <li>La qualification : un outil ne qualifie pas un prestataire.</li>
       </ul>
     </div>

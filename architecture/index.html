@@ -88,9 +88,11 @@
 <section id="cloisonnement" class="section">
   <div class="wrap">
     <h2>Rôles et cloisonnement</h2>
-    <p class="intro-left">Les droits sont vérifiés par le serveur, route par route. Le cloisonnement par client est appliqué dans
-      la couche d'accès aux données, pas dans l'interface, et des tests dédiés le vérifient : un ticket d'un autre client
-      répond « introuvable ».</p>
+    <p class="intro-left">Les droits sont vérifiés par le serveur, route par route. Le cloisonnement par client n'est jamais confié à l'interface :
+      il est appliqué trois fois, par chaque route, par un filtre sur toutes les requêtes à la base, et par PostgreSQL
+      lui-même (Row-Level Security), sous un rôle applicatif qui ne peut ni modifier le schéma ni désactiver ces règles.
+      Des tests le vérifient route par route, et en retirant une barrière à la fois : un ticket d'un autre client répond
+      « introuvable ».</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">Rôle</th><th scope="col">Ce qu'il fait</th><th scope="col">Ce qu'il ne peut pas faire</th></tr></thead>
@@ -115,7 +117,7 @@
         <tbody>
           <tr><th scope="row">Internet ou réseau client vers Caddy</th><td>TLS 1.2 minimum, 1.3 préféré ; pare-feu applicatif Coraza avec l'OWASP CRS</td></tr>
           <tr><th scope="row">Caddy vers Keryx</th><td>Seule l'adresse du proxy est de confiance pour les en-têtes transmis ; taille des requêtes bornée avant l'application</td></tr>
-          <tr><th scope="row">Utilisateur vers données</th><td>Session, double authentification, rôle, cloisonnement par client dans la couche d'accès</td></tr>
+          <tr><th scope="row">Utilisateur vers données</th><td>Session, double authentification, rôle ; cloisonnement par client dans les routes, dans l'accès aux données et dans la base (Row-Level Security, rôle applicatif sans droit sur le schéma)</td></tr>
           <tr><th scope="row">Keryx vers services externes</th><td>Réseau de sortie fermé par défaut ; TLS vérifié, aucune redirection suivie, délais bornés, secrets chiffrés au repos</td></tr>
           <tr><th scope="row">Contenu fourni (alertes, pièces, HTML)</th><td>HTML assaini côté serveur, images ré-encodées, archives jamais extraites sur disque, antivirus, échappement à l'affichage</td></tr>
         </tbody>
@@ -128,7 +130,7 @@
   <div class="wrap split split-top">
     <div>
       <h2>Déploiement par conteneurs, durci</h2>
-      <p>Le kit Docker installe Caddy, Keryx et PostgreSQL, plus des profils facultatifs : antivirus (ClamAV),
+      <p>Le kit Docker installe Caddy, Keryx et PostgreSQL (les migrations passent par un service à part, seul à détenir le rôle propriétaire de la base), plus des profils facultatifs : tâches de fond dans un worker séparé de l'API, antivirus (ClamAV),
         authentification unique (Keycloak), stockage objet chiffré (Garage), sauvegarde chiffrée planifiée. Il suit la
         fiche ANSSI-FT-082 sur les déploiements Docker, point par point.</p>
       <ul class="checks">
@@ -145,7 +147,9 @@
       <ul class="net">
         <li><code>entree</code> hôte ↔ Caddy</li>
         <li><code>proxy-keryx</code> Caddy ↔ Keryx <span>interne</span></li>
-        <li><code>keryx-postgres</code> Keryx ↔ PostgreSQL <span>interne</span></li>
+        <li><code>keryx-postgres</code> Keryx et worker ↔ PostgreSQL <span>interne</span></li>
+        <li><code>migrations-postgres</code> migrations ↔ PostgreSQL <span>interne</span></li>
+        <li><code>keryx-modele</code> worker ↔ modèle de langage local <span>interne</span></li>
         <li><code>keryx-clamav</code> Keryx ↔ ClamAV <span>interne</span></li>
         <li><code>keryx-garage</code> Keryx ↔ Garage <span>interne</span></li>
         <li><code>sauvegarde-postgres</code> sauvegarde ↔ PostgreSQL <span>interne</span></li>
@@ -178,8 +182,8 @@
   <div class="wrap split split-top">
     <div>
       <h2>IA locale : une fonction isolée</h2>
-      <p>L'analyse automatique est faite par un travailleur interne (<code>keryx travailleur-llm</code>, ou une tâche
-        de fond du processus) qui lit et écrit directement en base.</p>
+      <p>L'analyse automatique est une tâche de fond (dans le worker, ou dans le processus de l'API en tout-en-un)
+        qui lit et écrit directement en base. Dans le kit, le worker seul joint le modèle, par un réseau interne dédié.</p>
       <ul class="checks">
         <li>Aucune route HTTP, aucun jeton, aucun port nouveau pour le modèle.</li>
         <li>Un compte de service sans mot de passe utilisable, refusé par toute connexion.</li>
@@ -201,7 +205,7 @@
   <div class="wrap">
     <h2>Limites, dites franchement</h2>
     <ul class="checks">
-      <li>Un seul processus Keryx : plusieurs instances et la haute disponibilité n'ont été ni conçues ni testées.</li>
+      <li>Une seule instance de l'API : plusieurs instances et la haute disponibilité n'ont été ni conçues ni testées. Les tâches de fond peuvent tourner dans un worker à part ; un bail en base empêche qu'une tâche tourne deux fois.</li>
       <li>Le mode tout-en-un tient sur une machine : il ne réalise pas l'architecture en zones qu'exige PDIS. Le mode console et portails le permet, avec l'infrastructure du prestataire.</li>
       <li>Les pièces stockées sur disque ne sont pas chiffrées par Keryx : chiffrer le volume, ou utiliser le stockage objet.</li>
       <li>La sécurité de l'hôte, du réseau et des sauvegardes hors de Keryx reste à la charge de l'exploitant.</li>

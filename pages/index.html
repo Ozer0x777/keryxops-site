@@ -58,6 +58,7 @@ chemin:
         <ul>
           <li>Registre de collecte, SHA-256, chaîne de possession</li>
           <li>Journal d'audit en ajout seul, scellé, exporté en syslog (UDP, TCP ou TLS)</li>
+          <li>Chaîne du journal vérifiée chaque jour, rupture signalée</li>
           <li>Horodatage de confiance RFC 3161 (facultatif)</li>
           <li>Export IODEF, classification ETSI GS ISI 002</li>
         </ul>
@@ -67,6 +68,7 @@ chemin:
         <ul>
           <li>Quatre rôles : Admin, Manager, Analyste, Client</li>
           <li>L'Admin n'a pas accès au contenu des tickets</li>
+          <li>Cloisonnement appliqué jusque dans la base (Row-Level Security)</li>
           <li>Le client ne voit que ses incidents, jamais les notes internes</li>
           <li>Argon2id, TOTP obligatoire, WebAuthn, OpenID Connect</li>
         </ul>
@@ -125,7 +127,7 @@ chemin:
 
 <section id="regles" class="section" aria-labelledby="t-regles">
   <div class="wrap">
-    <p class="eyebrow center">Nouveau · version 0.16.0</p>
+    <p class="eyebrow center">Wazuh 4 et Wazuh 5 · version 0.19.0</p>
     <h2 id="t-regles" class="center">Moins de bruit, des règles de détection suivies</h2>
     <p class="intro center">Les mêmes faux positifs reviennent d'une semaine à l'autre ? Keryx montre quelle règle les produit,
       propose un réglage, le fait valider par un second manager et vérifie son effet.</p>
@@ -134,8 +136,8 @@ chemin:
         <li><strong>Catalogue des règles par client</strong> : alertes, tickets, taux de faux positifs, incidents avérés.</li>
         <li><strong>Kanban des réglages</strong> : à examiner, proposé, validé, déployé, vérifié. Validation par un manager autre que l'auteur.</li>
         <li><strong>Seuil de faux positifs</strong> : au-delà, Keryx ouvre lui-même un réglage à examiner, preuves à l'appui.</li>
-        <li><strong>Règle Wazuh générée</strong> : fichier XML 4.x construit à partir de valeurs typées, jamais de texte libre.</li>
-        <li><strong>Envoi testé au manager</strong> : dépôt, rejeu des alertes réelles, rechargement sur décision, retour arrière en un clic.</li>
+        <li><strong>Règle Wazuh générée</strong> : fichier XML pour Wazuh 4.x, règle Sigma pour Wazuh 5, construits à partir de valeurs typées, jamais de texte libre.</li>
+        <li><strong>Envoi testé à Wazuh</strong> : au manager 4.x, ou à l'indexeur Wazuh 5 par l'API Content Manager (brouillon, essai, mise en service) ; rejeu des alertes, décision d'un manager, retour arrière en un clic.</li>
         <li><strong>Bulletin d'état des règles</strong> : PDF TLP:AMBER à remettre au client, registre exportable.</li>
       </ul>
       <div class="stack">
