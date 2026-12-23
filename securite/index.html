@@ -96,13 +96,13 @@
       </ul>
     </div>
     <pre class="code"><code><span class="c"># cosign 3 ou plus récent</span>
-cosign verify ghcr.io/ozer0x777/keryx:0.18.1 \
+cosign verify ghcr.io/ozer0x777/keryx:0.19.0 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-github-workflow-trigger push \
   --certificate-identity-regexp '(?i)^https://github\.com/Ozer0x777/keryx/\.github/workflows/publication\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
 
 <span class="c"># provenance</span>
-gh attestation verify oci://ghcr.io/ozer0x777/keryx:0.18.1 \
+gh attestation verify oci://ghcr.io/ozer0x777/keryx:0.19.0 \
   --repo Ozer0x777/keryx \
   --signer-workflow Ozer0x777/keryx/.github/workflows/publication.yml</code></pre>
   </div>
