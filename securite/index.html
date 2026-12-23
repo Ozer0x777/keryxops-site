@@ -70,10 +70,10 @@
         <thead><tr><th scope="col">Acteur</th><th scope="col">Ce qu'il cherche</th><th scope="col">Réponse de Keryx</th></tr></thead>
         <tbody>
           <tr><th scope="row">Attaquant externe</th><td>Les incidents de plusieurs clients</td><td>Pare-feu applicatif, second facteur obligatoire, limites de débit, surface d'API sans session listée et testée</td></tr>
-          <tr><th scope="row">Client malveillant</th><td>Les données d'un autre client, plus de droits</td><td>Cloisonnement dans la couche d'accès aux données, rôle vérifié route par route</td></tr>
-          <tr><th scope="row">Analyste ou Admin malveillant</th><td>Effacer une trace, lire au-delà de son rôle</td><td>Journal scellé exporté en syslog, Admin sans accès aux tickets</td></tr>
+          <tr><th scope="row">Client malveillant</th><td>Les données d'un autre client, plus de droits</td><td>Cloisonnement dans la couche d'accès aux données, rôle vérifié route par route ; chaque route rejouée entre deux clients par les tests</td></tr>
+          <tr><th scope="row">Analyste ou Admin malveillant</th><td>Effacer une trace, lire au-delà de son rôle</td><td>Journal scellé exporté en syslog (TLS possible, détails masqués par défaut), Admin sans accès aux tickets</td></tr>
           <tr><th scope="row">Alerte ou pièce piégée</th><td>Script, code dans un fichier, épuisement des ressources</td><td>HTML assaini côté serveur, CSP stricte, images ré-encodées, archives lues en mémoire avec budget, antivirus</td></tr>
-          <tr><th scope="row">Service externe usurpé</th><td>Injecter des données, voler des secrets</td><td>TLS vérifié, aucune redirection suivie, délais bornés, réponses validées</td></tr>
+          <tr><th scope="row">Service externe usurpé</th><td>Injecter des données, voler des secrets</td><td>Sortie HTTP commune : TLS vérifié, aucune redirection ni mandataire d'environnement, délais et tailles bornés, réponses validées</td></tr>
           <tr><th scope="row">Dépendance compromise</th><td>Code malveillant à la livraison</td><td>Versions figées par empreinte, audits bloquants, images et actions épinglées</td></tr>
         </tbody>
       </table>
@@ -96,13 +96,13 @@
       </ul>
     </div>
     <pre class="code"><code><span class="c"># cosign 3 ou plus récent</span>
-cosign verify ghcr.io/ozer0x777/keryx:0.16.1 \
+cosign verify ghcr.io/ozer0x777/keryx:0.17.0 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-github-workflow-trigger push \
   --certificate-identity-regexp '(?i)^https://github\.com/Ozer0x777/keryx/\.github/workflows/publication\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
 
 <span class="c"># provenance</span>
-gh attestation verify oci://ghcr.io/ozer0x777/keryx:0.16.1 \
+gh attestation verify oci://ghcr.io/ozer0x777/keryx:0.17.0 \
   --repo Ozer0x777/keryx \
   --signer-workflow Ozer0x777/keryx/.github/workflows/publication.yml</code></pre>
   </div>
