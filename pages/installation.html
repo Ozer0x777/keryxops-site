@@ -40,11 +40,11 @@ chemin: installation
     <h2 id="installer"><span class="n">2</span>Installer</h2>
     <p>Récupérer le kit de la version voulue, puis lancer le script. Avec l'image publiée, le script la télécharge au
       lieu de la construire et <strong>vérifie toujours sa signature</strong> avant de l'utiliser.</p>
-    <pre class="code"><code>git clone --branch v0.19.0 https://github.com/Ozer0x777/keryx.git
+    <pre class="code"><code>git clone --branch v0.19.1 https://github.com/Ozer0x777/keryx.git
 cd keryx/deploy/docker
 
 <span class="c"># image publiée et signée (recommandé)</span>
-KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.19.0 ./install.sh
+KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.19.1 ./install.sh
 
 <span class="c"># ou image construite sur place</span>
 ./install.sh</code></pre>
@@ -147,7 +147,7 @@ KERYX_LLM_MODELE=modele-local
           <tr><th scope="row">Journaux</th><td><code>docker compose logs -f keryx</code></td></tr>
           <tr><th scope="row">Vérifier le journal d'audit</th><td><code>docker compose exec keryx python -m keryx.cli verify-audit</code></td></tr>
           <tr><th scope="row">Changer un réglage</th><td>Modifier <code>.env</code>, puis <code>docker compose up -d</code></td></tr>
-          <tr><th scope="row">Mettre à jour</th><td>Lire d'abord les notes de version. Récupérer le kit de la nouvelle version (<code>git fetch --tags</code>, <code>git checkout vX.Y.Z</code>) ; avec l'image publiée, mettre ce numéro dans <code>KERYX_VERSION</code> de <code>.env</code> ; puis <code>./install.sh</code>, toujours, et pas seulement <code>docker compose up</code> : le script complète <code>.env</code> quand une version le demande (0.19.0 : mot de passe du rôle applicatif de la base). Les migrations s'appliquent avant le démarrage de Keryx, par le service <code>migrations</code></td></tr>
+          <tr><th scope="row">Mettre à jour</th><td>Lire d'abord les notes de version. Récupérer le kit de la nouvelle version (<code>git fetch --tags</code>, <code>git checkout vX.Y.Z</code>) ; avec l'image publiée, mettre ce numéro dans <code>KERYX_VERSION</code> de <code>.env</code> ; puis <code>./install.sh</code>, toujours, et pas seulement <code>docker compose up</code> : le script complète <code>.env</code> quand une version le demande (0.19.1 : mot de passe du rôle applicatif de la base). Les migrations s'appliquent avant le démarrage de Keryx, par le service <code>migrations</code></td></tr>
           <tr><th scope="row">Arrêter</th><td><code>./uninstall.sh</code> : conteneurs retirés, volumes et <code>.env</code> conservés</td></tr>
         </tbody>
       </table>

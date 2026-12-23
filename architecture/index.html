@@ -172,6 +172,7 @@
       <li>Autorité interne dédiée : le certificat de la console ne sert qu'à s'authentifier comme client, celui d'un portail que comme serveur de son client.</li>
       <li>La console pousse la vue du client, rejoue chez elle ce qu'il saisit, rapatrie le journal du portail et en vérifie le scellement.</li>
       <li>Antivirus imposé sur chaque portail, base PostgreSQL propre au portail.</li>
+      <li>Sur le portail, Keryx n'a aucune sortie réseau : le port de synchronisation est publié par un relais TCP sans secret, qui ne joint que lui.</li>
       <li>Zones, filtrage, chiffrement entre zones et exploitation restent à la charge du prestataire.</li>
     </ul>
     <p><a href="https://github.com/Ozer0x777/keryx/blob/main/docs/deploiement-portail.md">Guide complet du déploiement à portails séparés</a></p>
