@@ -64,11 +64,11 @@
     <h2 id="installer"><span class="n">2</span>Installer</h2>
     <p>Récupérer le kit de la version voulue, puis lancer le script. Avec l'image publiée, le script la télécharge au
       lieu de la construire et <strong>vérifie toujours sa signature</strong> avant de l'utiliser.</p>
-    <pre class="code"><code>git clone --branch v0.17.0 https://github.com/Ozer0x777/keryx.git
+    <pre class="code"><code>git clone --branch v0.18.0 https://github.com/Ozer0x777/keryx.git
 cd keryx/deploy/docker
 
 <span class="c"># image publiée et signée (recommandé)</span>
-KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.17.0 ./install.sh
+KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.18.0 ./install.sh
 
 <span class="c"># ou image construite sur place</span>
 ./install.sh</code></pre>
@@ -79,7 +79,7 @@ KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.17.0 ./install.sh
         <tbody>
           <tr><th scope="row">Mode HTTPS</th><td><code>acme</code> : certificat obtenu et renouvelé automatiquement (donner l'adresse de l'annuaire ACME de l'autorité choisie : il n'y en a pas par défaut). <code>fourni</code> : votre certificat, déposé dans <code>certs/keryx.crt</code> et <code>certs/keryx.key</code>. <code>local</code> : essai sur cette machine.</td></tr>
           <tr><th scope="row">Nom de domaine</th><td>Celui tapé dans le navigateur et dans Wazuh ; <code>localhost</code> en mode <code>local</code>.</td></tr>
-          <tr><th scope="row">Profils</th><td>Aucun, ou une liste parmi <code>antivirus</code>, <code>sso</code>, <code>objets</code>, <code>sauvegarde</code>.</td></tr>
+          <tr><th scope="row">Profils</th><td>Aucun, ou une liste parmi <code>antivirus</code>, <code>sso</code>, <code>objets</code>, <code>sauvegarde</code>, <code>worker</code> (tâches de fond hors de l'API ; obligatoire pour une console séparée de ses portails).</td></tr>
           <tr><th scope="row">Sorties réseau</th><td><code>non</code> par défaut. <code>oui</code> si Keryx doit envoyer des courriels, horodater, lire un indexeur Wazuh, exporter son audit, interroger VirusTotal ou joindre le modèle d'IA.</td></tr>
         </tbody>
       </table>
