@@ -55,7 +55,7 @@
   <div class="wrap">
     <h2 id="t-flux" class="center">De l'alerte au rapport, sans ressaisie</h2>
     <ol class="flow">
-      <li><span class="n">1</span><h3>Ingestion</h3><p>Le manager Wazuh pousse ses alertes à Keryx. L'alerte brute est conservée avec son empreinte, les doublons sont regroupés sur 15 minutes.</p></li>
+      <li><span class="n">1</span><h3>Ingestion</h3><p>Le manager Wazuh 4 pousse ses alertes à Keryx ; en Wazuh 5, Keryx les lit dans l'indexeur. L'alerte brute est conservée avec son empreinte, les doublons sont regroupés sur 15 minutes.</p></li>
       <li><span class="n">2</span><h3>Qualification</h3><p>Cycle de vie ISO/IEC 27035 : en évaluation, faux positif ou incident confirmé. Gravité qualifiée selon la grille du client.</p></li>
       <li><span class="n">3</span><h3>Réponse</h3><p>Pièces jointes avec chaîne de possession, échéances, affectation, Kanban, mode crise, retour d'expérience obligatoire pour les incidents graves.</p></li>
       <li><span class="n">4</span><h3>Restitution</h3><p>Le client suit ses incidents sur son portail. Rapports, export IODEF, registre par client, archive de restitution en fin de prestation.</p></li>
@@ -151,7 +151,7 @@
 
 <section id="regles" class="section" aria-labelledby="t-regles">
   <div class="wrap">
-    <p class="eyebrow center">Wazuh 4 et Wazuh 5 · version 0.19.0</p>
+    <p class="eyebrow center">Wazuh 4 et Wazuh 5 · version 0.20.0</p>
     <h2 id="t-regles" class="center">Moins de bruit, des règles de détection suivies</h2>
     <p class="intro center">Les mêmes faux positifs reviennent d'une semaine à l'autre ? Keryx montre quelle règle les produit,
       propose un réglage, le fait valider par un second manager et vérifie son effet.</p>

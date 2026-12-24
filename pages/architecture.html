@@ -34,7 +34,7 @@ chemin: architecture
         <tbody>
           <tr><th scope="row">API</th><td>Routes REST <code>/api/v1/*</code>, sessions, contrôle d'accès route par route, description OpenAPI</td></tr>
           <tr><th scope="row">Interface</th><td>Application React construite par Vite et servie par l'API, sans aucune ressource externe (CSP stricte)</td></tr>
-          <tr><th scope="row">Ingestion</th><td>Alerte Wazuh vers ticket pré-rempli, ou rattachement à un ticket ouvert (dédoublonnage)</td></tr>
+          <tr><th scope="row">Ingestion</th><td>Alerte Wazuh vers ticket pré-rempli, ou rattachement à un ticket ouvert (dédoublonnage). Wazuh 4 : envoi par le manager ; Wazuh 5 : lecture des alertes dans l'indexeur par le worker, bornée à la source du client</td></tr>
           <tr><th scope="row">Base</th><td>SQLAlchemy 2 et migrations Alembic versionnées, appliquées par l'image au démarrage ; PostgreSQL 16</td></tr>
           <tr><th scope="row">Sécurité</th><td>Argon2id, TOTP, WebAuthn, OpenID Connect, clés d'API par client, secrets chiffrés au repos (AES-256-GCM)</td></tr>
           <tr><th scope="row">Audit</th><td>Journal en ajout seul, chaîné et scellé (HMAC-SHA256), points de contrôle, export syslog RFC 5424</td></tr>
