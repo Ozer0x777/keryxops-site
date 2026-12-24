@@ -64,11 +64,11 @@
     <h2 id="installer"><span class="n">2</span>Installer</h2>
     <p>Récupérer le kit de la version voulue, puis lancer le script. Avec l'image publiée, le script la télécharge au
       lieu de la construire et <strong>vérifie toujours sa signature</strong> avant de l'utiliser.</p>
-    <pre class="code"><code>git clone --branch v0.21.0 https://github.com/Ozer0x777/keryx.git
+    <pre class="code"><code>git clone --branch v0.21.1 https://github.com/Ozer0x777/keryx.git
 cd keryx/deploy/docker
 
 <span class="c"># image publiée et signée (recommandé)</span>
-KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.21.0 ./install.sh
+KERYX_IMAGE=ghcr.io/ozer0x777/keryx KERYX_VERSION=0.21.1 ./install.sh
 
 <span class="c"># ou image construite sur place</span>
 ./install.sh</code></pre>
