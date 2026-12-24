@@ -206,7 +206,7 @@
   <div class="wrap">
     <h2>Limites, dites franchement</h2>
     <ul class="checks">
-      <li>Une seule instance de l'API : plusieurs instances et la haute disponibilité n'ont été ni conçues ni testées. Les tâches de fond peuvent tourner dans un worker à part ; un bail en base empêche qu'une tâche tourne deux fois.</li>
+      <li>Une seule instance de l'API : plusieurs instances et la haute disponibilité n'ont été ni conçues ni testées. Les tâches de fond peuvent tourner dans un worker à part ; un bail en base empêche qu'une tâche tourne deux fois. Depuis la 0.21.0, Keryx se reconnecte seul à la base après une coupure, et <code>/readyz</code> dit aux sondes et au reverse proxy s'il peut servir (base joignable, schéma à jour) ; l'étude de la haute disponibilité et ses décisions sont dans l'ADR-0048.</li>
       <li>Le mode tout-en-un tient sur une machine : il ne réalise pas l'architecture en zones qu'exige PDIS. Le mode console et portails le permet, avec l'infrastructure du prestataire.</li>
       <li>Les pièces stockées sur disque ne sont pas chiffrées par Keryx : chiffrer le volume, ou utiliser le stockage objet.</li>
       <li>La sécurité de l'hôte, du réseau et des sauvegardes hors de Keryx reste à la charge de l'exploitant.</li>

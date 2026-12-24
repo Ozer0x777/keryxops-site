@@ -71,7 +71,7 @@ chemin: documentation
           suivi par le client et traçabilité. Il lit aussi l'indexeur et l'API du manager Wazuh, en lecture seule, pour
           le contexte d'une alerte et le parc d'agents.</p></details>
       <details><summary>Quelles versions de Wazuh sont prises en charge ?</summary>
-        <p>Wazuh 4.x, vérifié sur un manager 4.14.10, et Wazuh 5 depuis la version 0.20.0. Les deux peuvent coexister : la version est détectée client par client. En Wazuh 5, Keryx lit lui-même les alertes dans l'indexeur, avec un compte de lecture ; la validation sur un parc réel d'agents Wazuh 5 est en cours.</p></details>
+        <p>Wazuh 4.x, vérifié sur un manager 4.14.10, et Wazuh 5 depuis la version 0.20.0. Les deux peuvent coexister : la version est détectée client par client. En Wazuh 5, Keryx lit lui-même les alertes dans l'indexeur, avec un compte de lecture ; la validation sur un parc réel d'agents Wazuh 5 est en cours. En Wazuh 4, depuis la 0.21.0, Keryx peut relire dans l'indexeur, avec le même type de compte de lecture, les alertes qu'il n'a pas reçues pendant une panne ou une restauration.</p></details>
       <details><summary>Faut-il un accès à Internet ?</summary>
         <p>Non. Keryx n'appelle aucun service externe par défaut, et sa sortie réseau est fermée à l'installation. Chaque
           connecteur (messagerie, horodatage, VirusTotal…) s'ouvre par une décision de l'exploitant.</p></details>
